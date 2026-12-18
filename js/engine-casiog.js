@@ -53,6 +53,9 @@
       this.render();
     }
     gArea() { return { x0: 0, y0: this.top, w: this.W, h: this.H - this.top }; }
+    fnName(i) { return 'Y' + (i + 1); }
+    listName(n) { return 'List' + n; }
+    label(s) { return s; }
     get R() { return this.rows - 1; }   // content rows above the function-key bar
     /* ---------- chrome ---------- */
     statusBar() {
@@ -399,7 +402,7 @@
         const rows = this.R, top = Math.max(0, G.sel - rows + 1);
         for (let j = 0; j < rows; j++) {
           const i = top + j, y = this.Y[i]; if (!y) break;
-          const name = 'Y' + (i + 1), col = C ? COLORS[i % COLORS.length] : this.ink();
+          const name = this.fnName(i), col = C ? COLORS[i % COLORS.length] : this.ink();
           this.text(0, j, name, { fg: col, inv: i === G.sel && !G.editing });
           this.text(name.length, j, '=', { inv: y.on && y.toks.length > 0, fg: C ? [0, 0, 0] : this.ink() });
           if (G.editing && i === G.sel) this.drawLine(G.line, j, name + '='.padEnd(1), true);
@@ -425,7 +428,7 @@
         }
       }
       const cross = (x, y) => { const [px, py] = this.toPx(x, y), cc = C ? [0, 0, 0] : this.ink(); this.line(px - 4, py, px + 4, py, cc); this.line(px, py - 4, px, py + 4, cc); };
-      const bottom = (s) => { const r = this.R; this.rect(0, this.top + r * this.ch - (C ? 2 : 0), this.W, this.ch + 2, C ? [255, 255, 255] : [0, 0, 0, 0]); this.text(0, r, s.slice(0, this.cols)); };
+      const bottom = (s) => { const r = this.R; if (C) this.rect(0, this.top + r * this.ch - 2, this.W, this.ch + 2, [255, 255, 255]); else this.clearRow(r); this.text(0, r, s.slice(0, this.cols)); };
       const topLine = (s, col) => this.text(0, 0, s.slice(0, this.cols), { fg: col });
       if (G.box) {
         const b = G.box, cc = C ? [0, 0, 0] : this.ink();
@@ -435,7 +438,7 @@
       }
       if (G.trace) {
         const t = G.trace, x = this.fromPxX(t.px), y = this.evalY(t.fi, x);
-        topLine('Y' + (t.fi + 1) + '=' + this.ctext(this.Y[t.fi].toks), C ? COLORS[t.fi % COLORS.length] : this.ink());
+        topLine(this.fnName(t.fi) + '=' + this.ctext(this.Y[t.fi].toks), C ? COLORS[t.fi % COLORS.length] : this.ink());
         if (isFinite(y)) cross(x, y);
         bottom('X=' + fmtG(x, 7) + ' Y=' + (isFinite(y) ? fmtG(y, 7) : ''));
         return;
@@ -466,7 +469,7 @@
     }
     drawVwin() {
       const V = this.gr.vw, F = this.vwinFields();
-      this.text(0, 0, 'View Window'.padEnd(this.cols), { inv: true });
+      this.text(0, 0, this.label('View Window').padEnd(this.cols), { inv: true });
       F.forEach(([lab, key], j) => { if (j + 1 >= this.R) return; const sel = j === V.sel; this.text(0, j + 1, lab.padEnd(6) + ':'); if (sel && V.line.toks.length) this.drawLine(V.line, j + 1, lab.padEnd(6) + ':'); else this.text(7, j + 1, fmtG(this.win[key], 8), { inv: sel }); });
       const dot = (this.win.Xmax - this.win.Xmin) / (this.W - 1);
       if (this.R > 7) this.text(0, 7, 'dot   :' + fmtG(dot, 6));
@@ -502,13 +505,13 @@
     drawTableApp() {
       const T = this.tb;
       if (T.view === 'set') {
-        this.text(0, 0, 'Table Setting'.padEnd(this.cols), { inv: true });
+        this.text(0, 0, this.label('Table Setting').padEnd(this.cols), { inv: true });
         ['Start', 'End', 'Step'].forEach((l, j) => { const sel = j === T.set.sel, key = ['start', 'end', 'step'][j]; this.text(0, j + 1, l.padEnd(5) + ':'); if (sel && T.set.line.toks.length) this.drawLine(T.set.line, j + 1, l.padEnd(5) + ':'); else this.text(6, j + 1, fmtG(T[key], 8), { inv: sel }); });
         this.fbar(['', '', '', '', '', '']); return;
       }
       if (T.view === 'table') {
         const xs = this.tRowsC(), act = this.activeY(), cw = this.color ? 8 : 7, ncol = Math.max(1, Math.floor(this.cols / cw) - 1), rows = this.R - 2;
-        const left = Math.max(0, T.col - ncol), cols = [{ n: 'X', f: (x) => x }].concat(act.slice(left, left + ncol).map((i) => ({ n: 'Y' + (i + 1), f: (x) => this.evalY(i, x), i })));
+        const left = Math.max(0, T.col - ncol), cols = [{ n: 'X', f: (x) => x }].concat(act.slice(left, left + ncol).map((i) => ({ n: this.fnName(i).replace('(X)', ''), f: (x) => this.evalY(i, x), i })));
         cols.forEach((c, j) => this.text(j * cw, 0, c.n.padStart(Math.ceil(cw / 2) + 1).slice(0, cw), { fg: this.color && c.i !== undefined ? COLORS[c.i % COLORS.length] : this.ink() }));
         const top = Math.max(0, T.row - rows + 1);
         for (let r = 0; r < rows && top + r < xs.length; r++) cols.forEach((c, j) => { const v = c.f(xs[top + r]), s = isFinite(v) ? fmtG(v, cw - 2) : 'ERROR'; this.text(j * cw, r + 1, s.padStart(cw - 1).slice(-(cw - 1)), { inv: top + r === T.row && j === T.col - left + (T.col > 0 && left ? 0 : 0) }); });
@@ -613,7 +616,7 @@
       }
       const cw = this.color ? 7 : 6, ncol = Math.floor((this.cols - 3) / cw), left = Math.max(1, Math.min(S.c, 7 - ncol)), first = Math.max(1, Math.min(left, S.c - ncol + 1)), rows = this.R - 2;
       this.text(0, 0, 'SUB');
-      for (let j = 0; j < ncol && first + j <= 6; j++) this.text(3 + j * cw, 0, ('List' + (first + j)).padStart(cw - 1).slice(0, cw), { inv: first + j === S.c });
+      for (let j = 0; j < ncol && first + j <= 6; j++) this.text(3 + j * cw, 0, (this.listName(first + j)).padStart(cw - 1).slice(0, cw), { inv: first + j === S.c });
       const top = Math.max(0, S.r - rows + 1);
       for (let r = 0; r < rows; r++) {
         this.text(0, r + 1, String(top + r + 1).padStart(2));

@@ -107,3 +107,10 @@
 .dev[data-skin=cg50] .keys,.dev[data-skin=c9750] .keys{column-gap:5px;row-gap:22px}
 .dev[data-skin=cg50] .keys button b,.dev[data-skin=c9750] .keys button b{bottom:auto;top:-15px;left:auto;right:3px;width:auto}
 .dev[data-skin=cg50] .keys button i,.dev[data-skin=c9750] .keys button i{left:0;right:auto;padding-left:3px;text-align:left}
+.dev[data-skin=h39]{--body:#262a31;--edge:#111419;--key:#f1f1ee;--keyInk:#15181f;--fn:#3c424c;--fnInk:#f2f4f8;--op:#d9dce2;--opInk:#15181f;--eq:#2b6cb0;--eqInk:#fff;--mem:#c8ccd3;--memInk:#15181f;--clr:#c0392b;--clrInk:#fff;--line:#a7b0bf;--s2:#3d86d6;--s2ink:#6fb0f2;--gink:#f0a040;--g1:#3c424c;--g1ink:#fff;--lcd:#d6ddd8;--lcdInk:#14191d;width:min(420px,100%);border-radius:20px 20px 34px 34px}
+.dev[data-skin=h39] .keys .fk{grid-column:span 5;font-size:11px;min-height:34px}
+.dev[data-skin=h39] .keys .nk{grid-column:span 6;min-height:40px}
+.dev[data-skin=h39] .keys{column-gap:5px;row-gap:22px}
+.dev[data-skin=h39] .keys button b{bottom:auto;top:-15px;left:auto;right:3px;width:auto}
+.dev[data-skin=h39] .keys button i{left:0;right:auto;padding-left:3px;text-align:left}
+.dev[data-skin=h39] .keys button.sg{--k:#e08a1e;--ki:#fff}

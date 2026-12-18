@@ -386,5 +386,26 @@
   ];
   D.cg50 = { name: 'C-G50', cls: 'Color graphing calculator', standsFor: 'casio-cg50', skin: 'cg50', screen: 'pixel', pw: 384, ph: 216, shift: true, cols: 30, make: () => new CasioG({ w: 384, h: 216, color: true, model: 'cg50' }), keys: kCasio, annList: [], does: doesCasio(true) };
   D.c9750 = { name: 'C-9750', cls: 'Monochrome graphing calculator', standsFor: 'casio-9750g3', skin: 'c9750', screen: 'pixel', pw: 128, ph: 64, shift: true, cols: 30, make: () => new CasioG({ w: 128, h: 64, color: false, model: '9750' }), keys: kCasio, annList: [], does: doesCasio(false) };
+  /* ---------- HP 39gII-style ---------- */
+  const kHP = [
+    fk('F1', 'f1'), fk('F2', 'f2'), fk('F3', 'f3'), fk('F4', 'f4'), fk('F5', 'f5'), fk('F6', 'f6'),
+    fk('APPS', 'apps'), fk('SYMB', 'symb', 'SETUP', 'setup'), fk('PLOT', 'plot', 'SETUP', 'vwin'), fk('NUM', 'num', 'SETUP', 'numset'), fk('VIEWS', 'views'), fk('HOME', 'home'),
+    ['SHIFT', '2nd', 's2 fk'], ['ALPHA', 'g', 'sg fk'], fk('◄', 'left'), fk('▲', 'up'), fk('▼', 'down'), fk('►', 'right'),
+    fk('MATH', 'optn'), fk('x,t,θ,n', 'xt', '', '', 'A', 'L:A'), fk('a b/c', 'frac', '', '', 'B', 'L:B'), fk('x²', 'sq', '√', 'sqrt', 'C', 'L:C'), fk('xʸ', '^', 'ˣ√', 'xrt', 'D', 'L:D'), fk('√', 'sqrt', '∛', 'cbrt', 'E', 'L:E'),
+    fk('SIN', 'sin', 'ASIN', 'asin', 'F', 'L:F'), fk('COS', 'cos', 'ACOS', 'acos', 'G', 'L:G'), fk('TAN', 'tan', 'ATAN', 'atan', 'H', 'L:H'), fk('LN', 'ln', 'eˣ', 'ex', 'I', 'L:I'), fk('LOG', 'log', '10ˣ', 'tenx', 'J', 'L:J'), fk('(', '(', '{', '{', 'K', 'L:K'),
+    fk(')', ')', '}', '}', 'L', 'L:L'), fk(',', ',', '=', 'eq', 'M', 'L:M'), fk('STO▸', 'sto', '', '', 'N', 'L:N'), fk('ESC', 'exit', 'CLEAR', 'ac'), fk('DEL', 'del'), fk('ON/C', 'ac', 'OFF', 'off'),
+    nk('7', '7', 'n', '', '', 'O', 'L:O'), nk('8', '8', 'n', '', '', 'P', 'L:P'), nk('9', '9', 'n', '', '', 'Q', 'L:Q'), nk('÷', '/', 'o', '', '', 'R', 'L:R'), nk('EEX', 'ee', 'm', '', '', 'S', 'L:S'),
+    nk('4', '4', 'n', '', '', 'T', 'L:T'), nk('5', '5', 'n', '', '', 'U', 'L:U'), nk('6', '6', 'n', '', '', 'V', 'L:V'), nk('×', '*', 'o', '', '', 'W', 'L:W'), nk('(−)', 'neg', 'm', '', '', 'X', 'L:X'),
+    nk('1', '1', 'n', 'List', 'list', 'Y', 'L:Y'), nk('2', '2', 'n', '', '', 'Z', 'L:Z'), nk('3', '3', 'n', '', '', 'θ', 'L:θ'), nk('−', '-', 'o'), nk('Ans', 'ans', 'm'),
+    nk('0', '0', 'n', 'i', 'i'), nk('.', '.', 'n'), nk('π', 'pi', 'm'), nk('+', '+', 'o'), nk('ENTER', 'exe', 'e'),
+  ];
+  D.h39 = { name: 'H-39', cls: 'Graphing calculator with apps', standsFor: 'hp-39gii', skin: 'h39', screen: 'pixel', pw: 256, ph: 128, shift: true, cols: 30, make: () => new HP39({ model: '39gii' }), keys: kHP, annList: [],
+    does: ['HOME: calculations with history, Ans, STO▸ to A–Z, degrees by default (SHIFT SYMB for modes); MATH opens list functions; F1–F5 hold math, probability, numeric, hyperbolic and calculus menus',
+      'APPS opens the Application Library: Function, Solve, Statistics 1Var, Statistics 2Var, Sequence, Finance, Linear Solver and Triangle Solver. In every app SYMB, PLOT and NUM switch views; SHIFT PLOT is Plot Setup, SHIFT NUM is Numeric Setup; VIEWS lists them',
+      'Function: F1(X)–F0(X) in Symbolic view; Plot with zoom, trace and FCN (root, extremum, y-intercept, intersection, Y-CAL, X-CAL, signed area); Numeric table',
+      'Statistics 2Var: C1/C2 data in Numeric view, F2 STATS, SYMB picks the fit (linear, quadratic, cubic, log, exponential, power), PLOT shows the scatter and the fit. Statistics 1Var: F2 STATS for mean, quartiles and more',
+      'Solve: type an equation with = (SHIFT ,), NUM sets the other variables, F6 solves. Sequence: U(n) explicit or recursive with a table. Finance: time value of money. Linear Solver: 2–6 unknowns',
+      'Triangle Solver: enter any three of a, b, c, A, B, C (at least one side), F1 SOLVE draws the triangle and shows its area; ambiguous SSA cases are flagged']
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

@@ -199,6 +199,7 @@
   KEYMAP.c260 = Object.assign({}, KEYMAP.s30xa, { Escape: 'onc' });
   KEYMAP.cg50 = { Enter: 'exe', Escape: 'exit', Backspace: 'del', Delete: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '^': '^', '(': '(', ')': ')', ',': ',', x: 'xt', s: 'sin', c: 'cos', t: 'tan', l: 'log', n: 'ln', p: 'pi', q: 'sq', m: 'menu', '=': 'exe' };
   KEYMAP.c9750 = KEYMAP.cg50;
+  KEYMAP.h39 = Object.assign({}, KEYMAP.cg50, { h: 'home', m: 'optn' });
   function unitKey(u, e) {      // keyboard → calculator; returns true when used
     if (!u || e.ctrlKey || e.metaKey || e.altKey) return false;
     const dev = u.D, calc = u.calc;
