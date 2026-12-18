@@ -407,5 +407,52 @@
       'Solve: type an equation with = (SHIFT ,), NUM sets the other variables, F6 solves. Sequence: U(n) explicit or recursive with a table. Finance: time value of money. Linear Solver: 2–6 unknowns',
       'Triangle Solver: enter any three of a, b, c, A, B, C (at least one side), F1 SOLVE draws the triangle and shows its area; ambiguous SSA cases are flagged']
   };
+  /* ---------- TI-Nspire CX II-style ---------- */
+  const kNs = [
+    fk('esc', 'esc'), fk('▣ pad', 'scratch'), fk('tab', 'tab'), fk('⌂ on', 'home', 'OFF', 'off'), fk('doc', 'doc'), fk('menu', 'menu'),
+    ['ctrl', '2nd', 's2 fk'], ['shift', 'g', 'sg fk'], fk('◄', 'left', 'PAGE◄', 'pgprev'), fk('▲', 'up'), fk('▼', 'down'), fk('►', 'right', 'PAGE►', 'pgnext'),
+    fk('var', 'var', 'sto→', 'sto'), fk('del', 'del', 'clear', 'clearall'), fk('●', 'click'), fk('=', 'eq', '≠≥>', 'gt'), fk('trig', 'sin', 'cos', 'cos', 'tan', 'tan'), fk('catalog', 'catalog'),
+    fk('^', '^', 'ˣ√', 'xrt'), fk('x²', 'sq', '√', 'sqrt'), fk('eˣ', 'ex', 'ln', 'ln'), fk('10ˣ', 'tenx', 'log', 'log'), fk('(', '(', '[', '['), fk(')', ')', ']', ']'),
+    nk('7', '7', 'n'), nk('8', '8', 'n'), nk('9', '9', 'n'), nk('×', '*', 'o'), nk('÷', '/', 'o'),
+    nk('4', '4', 'n'), nk('5', '5', 'n'), nk('6', '6', 'n'), nk('+', '+', 'o'), nk('−', '-', 'o'),
+    nk('1', '1', 'n'), nk('2', '2', 'n'), nk('3', '3', 'n'), nk('(−)', 'neg', 'm', 'ans', 'ans'), nk('enter', 'enter', 'e', '≈', 'approx'),
+    nk('0', '0', 'n'), nk('.', '.', 'n'), nk('π', 'pi', 'm'), nk(',', ',', 'm', '{', '{'), nk('EE', 'ee', 'm', '}', '}'),
+    ['A', 'T:a', 'f fk lt', '', '', '', 'T:A'],
+    ['B', 'T:b', 'f fk lt', '', '', '', 'T:B'],
+    ['C', 'T:c', 'f fk lt', '', '', '', 'T:C'],
+    ['D', 'T:d', 'f fk lt', '', '', '', 'T:D'],
+    ['E', 'T:e', 'f fk lt', '', '', '', 'T:E'],
+    ['F', 'T:f', 'f fk lt', '', '', '', 'T:F'],
+    ['G', 'T:g', 'f fk lt', 'GRAPH', 'ctrlg', '', 'T:G'],
+    ['H', 'T:h', 'f fk lt', '', '', '', 'T:H'],
+    ['I', 'T:i', 'f fk lt', 'INS', 'insert', '', 'T:I'],
+    ['J', 'T:j', 'f fk lt', '', '', '', 'T:J'],
+    ['K', 'T:k', 'f fk lt', '', '', '', 'T:K'],
+    ['L', 'T:l', 'f fk lt', '', '', '', 'T:L'],
+    ['M', 'T:m', 'f fk lt', 'MATH', 'mathbox', '', 'T:M'],
+    ['N', 'T:n', 'f fk lt', 'NEW', 'newdoc', '', 'T:N'],
+    ['O', 'T:o', 'f fk lt', '', '', '', 'T:O'],
+    ['P', 'T:p', 'f fk lt', '', '', '', 'T:P'],
+    ['Q', 'T:q', 'f fk lt', '', '', '', 'T:Q'],
+    ['R', 'T:r', 'f fk lt', '', '', '', 'T:R'],
+    ['S', 'T:s', 'f fk lt', 'SAVE', 'save', '', 'T:S'],
+    ['T', 'T:t', 'f fk lt', '', '', '', 'T:T'],
+    ['U', 'T:u', 'f fk lt', '', '', '', 'T:U'],
+    ['V', 'T:v', 'f fk lt', '', '', '', 'T:V'],
+    ['W', 'T:w', 'f fk lt', '', '', '', 'T:W'],
+    ['X', 'T:x', 'f fk lt', '', '', '', 'T:X'],
+    ['Y', 'T:y', 'f fk lt', '', '', '', 'T:Y'],
+    ['Z', 'T:z', 'f fk lt', '', '', '', 'T:Z'],
+    ['space', 'space', 'f fk lt'], ['x', 'T:x', 'f fk lt'], ['"', 'quote', 'f fk lt'], [':=', 'T::=', 'f fk lt'], ['→', 'sto', 'f fk lt'], ['?!', 'T:!', 'f fk lt'],
+  ];
+  D.nscx = { name: 'N-CX', cls: 'Color handheld with documents', standsFor: 'ti-nspire-cx2', skin: 'nscx', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 30, make: () => new Nspire(), keys: kNs, annList: [],
+    does: ['Home: A Calculate and B Graph open the Scratchpad; 1 New document, 2 My Documents, 4 Current, 5 Settings (angle, Auto/Approximate)',
+      'Documents hold pages (1.1, 1.2 …): ctrl+I inserts Calculator, Graphs, Lists & Spreadsheet, Notes or Python; ctrl+◄/► (or PageUp/PageDown) switch pages; doc for New, Open, Save, Delete page; ctrl+S saves in this browser',
+      'Calculator: type expressions (keyboard works); exact fractions for rational results, ctrl+enter ≈ for decimals; multi-letter variables with := or →, Define f(x)=…, lists {1,2,3} with element-wise maths; menu (F1) holds Actions, Number (factor, gcd, lcm, mod, round…), Algebra (nSolve, polyRoots), Calculus (nDeriv, nInt, seq, sum), Probability, Statistics, Trig; var lists your variables; catalog lists every function; ↑ picks an earlier line to reuse',
+      'Graphs: type f1(x)= in the entry line, enter graphs it with a label; ↑↓ pick fN to edit; menu: Window/Zoom (standard, in, out, trig, fit, square), Trace (with dy/dx), Analyze Graph (zero, minimum, maximum, intersection, integral with shading); ctrl+G hides the entry line, then arrows pan',
+      'Lists & Spreadsheet: name a column in its top cell (it becomes a list variable), give it a formula in the ◆ row (=seq(n,n,1,10), =xs^2), or type values; cells can hold =a1+b2; menu: One-Variable Statistics, Linear Regression (stores f1(x)), Sort, Clear',
+      'Notes: free text; [expression] math boxes show their value live; ctrl+M inserts one. Python: the same Python app with ti_draw, ti_plotlib and ti_system; menu shows its commands',
+      'Coming next: Data & Statistics, Geometry, and the CAS edition']
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

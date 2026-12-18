@@ -199,6 +199,7 @@
   KEYMAP.c260 = Object.assign({}, KEYMAP.s30xa, { Escape: 'onc' });
   KEYMAP.cg50 = { Enter: 'exe', Escape: 'exit', Backspace: 'del', Delete: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '^': '^', '(': '(', ')': ')', ',': ',', x: 'xt', s: 'sin', c: 'cos', t: 'tan', l: 'log', n: 'ln', p: 'pi', q: 'sq', m: 'menu', '=': 'exe' };
   KEYMAP.c9750 = KEYMAP.cg50;
+  KEYMAP.ns = { Enter: 'enter', Escape: 'esc', Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'pgprev', PageDown: 'pgnext', F1: 'menu', F2: 'doc', F3: 'var', F4: 'catalog', Home: 'home', F6: 'scratch' };
   KEYMAP.h39 = Object.assign({}, KEYMAP.cg50, { h: 'home', m: 'optn' });
   function unitKey(u, e) {      // keyboard → calculator; returns true when used
     if (!u || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -223,7 +224,7 @@
     }
     if (!cmd) return false;
     const btn = u.el.querySelector(`[data-cmd="${CSS.escape(cmd)}"]`);
-    if (!btn && !['onc', 'on', 'ac'].includes(cmd)) return false;
+    if (!btn && !['onc', 'on', 'ac'].includes(cmd) && !u.calc.ns) return false;
     if (btn) { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 90); u.pressedEl = btn; setTimeout(() => { if (u.pressedEl === btn) { u.pressedEl = null; if (u.onChange) u.onChange(); } }, 120); }
     u.press(cmd);
     return true;
