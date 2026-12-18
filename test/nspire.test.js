@@ -57,6 +57,24 @@ t.press('mathbox'); type('6*7'); t.render(); ok('math box', t.page.lines[t.page.
 t.press('save'); ok('saved message', /Saved/.test(t.msgN || ''));
 t.press('insert'); t.pop.sel = 4; t.press('enter'); ok('python page', t.page.type === 'python' && t.py);
 t.render(); ok('python renders', true);
+// Data & Statistics
+t.screen2 = 'doc'; t.inScratch = false; t.doc.cur = t.doc.pages.findIndex((q) => q.type === 'ls');
+{ const L = t.page; L.names[1] = 'ys'; L.c = 0; t.lsSync(L); } t.press('menu'); t.pop.sel = t.pop.items.indexOf('Quick Graph'); t.press('enter');
+ok('Quick Graph inserts Data & Statistics', t.page.type === 'data' && t.page.x === 'xs' && t.page.plot === 'scatter', t.page);
+t.page.reg = true; t.render(); ok('regression on scatter m=5', t.page.regEq && near(t.page.regEq.m, 5), t.page.regEq);
+for (const pl of ['dot', 'box', 'hist']) { t.page.plot = pl; t.page.y = null; t.page.mean = true; t.render(); ok(pl + ' renders', true); }
+t.press('menu'); ok('data menu', t.pop && t.pop.items.includes('Plot Type')); t.press('esc');
+// Geometry page
+t.press('insert'); t.pop.sel = 6; t.press('enter'); ok('geometry page', t.page.type === 'geo');
+t.press('menu'); ok('geometry menu opens (Create)', t.page.cab.menu && t.page.cab.menu.i === 1);
+t.press('T:9'); ok('picks Triangle', t.page.cab.tool === 'tri', t.page.cab.tool);
+for (const [x, y] of [[100, 180], [220, 180], [160, 80]]) { t.pointer('down', x, y); t.pointer('up', x, y); }
+ok('triangle drawn with the mouse', t.page.cab.fig.objs.some((o) => o.type === 'poly'));
+t.render();
+t.press('pgprev'); t.press('pgnext'); ok('figure kept per page', t.page.cab.fig.objs.length === 4);
+// window settings prompt
+t.press('home'); t.press('T:b'); t.press('menu'); t.press('enter'); t.press('enter'); t.press('enter'); ok('XMin prompt', t.page.prompt && t.page.prompt.label === 'XMin:');
+t.press('esc'); t.press('menu'); t.press('enter'); t.press('enter'); t.press('enter'); t.page.prompt.ed = { text: '-3', pos: 2 }; t.press('enter'); ok('XMin set to -3', t.page.win.Xmin === -3);
 t.press('home'); ok('home again', t.screen2 === 'home');
 console.log(`${pass}/${pass + fail} TI-Nspire tests passed`);
 process.exit(fail ? 1 : 0);

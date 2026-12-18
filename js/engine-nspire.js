@@ -195,7 +195,7 @@
   }
 
   /* ================= the handheld ================= */
-  const PAGE_TYPES = [['calc', 'Add Calculator'], ['graph', 'Add Graphs'], ['ls', 'Add Lists & Spreadsheet'], ['notes', 'Add Notes'], ['python', 'Add Python']];
+  const PAGE_TYPES = [['calc', 'Add Calculator'], ['graph', 'Add Graphs'], ['ls', 'Add Lists & Spreadsheet'], ['notes', 'Add Notes'], ['python', 'Add Python'], ['data', 'Add Data & Statistics'], ['geo', 'Add Geometry']];
   const KEYTXT = { '+': '+', '-': '-', '*': '×', '/': '/', '^': '^', '(': '(', ')': ')', ',': ',', '.': '.', neg: '-', sq: '²', sqrt: '√(', pi: 'π', ee: 'E', sto: '→', eq: '=', space: ' ', '{': '{', '}': '}', '[': '[', ']': ']', quote: '"', sin: 'sin(', cos: 'cos(', tan: 'tan(', asin: 'arcsin(', acos: 'arccos(', atan: 'arctan(', ex: 'e^(', tenx: '10^(', ln: 'ln(', log: 'log(', lt: '<', gt: '>', colon: ':', ans: 'ans', xvar: 'x' };
   class Nspire extends CasioG {
     constructor(o = {}) {
@@ -215,6 +215,8 @@
       if (type === 'ls') return { type, names: [], cells: {}, formulas: {}, c: 0, r: 0, ed: null, top: 0, left: 0 };
       if (type === 'notes') return { type, lines: ['Notes: type text; [2+3] is a math box.'], line: 0, pos: 0 };
       if (type === 'python') return { type };
+      if (type === 'data') return { type, x: null, y: null, plot: 'dot', reg: false, mean: false };
+      if (type === 'geo') return { type, cab: null };
       return { type };
     }
     get book() { return this.inScratch ? this.scratch : this.doc; }
@@ -244,7 +246,8 @@
     /* small (scale 1) text helpers */
     sText(x, y, s, col = [0, 0, 0]) { this.textPx(Math.round(x), Math.round(y), s, col, 1); }
     /* ---------- dispatch ---------- */
-    textMode() { if (!this.power || this.err) return false; if (this.screen2 !== 'doc' || this.pop) return true; const p = this.page; if (!p) return true; if (p.type === 'python') return Ti84.prototype.textMode.call(this); return true; }
+    pointer(kind, x, y) { const p = this.page; if (this.screen2 !== 'doc' || !p || p.type !== 'geo' || this.pop) return false; const r = this.withGeo(p, () => Ti84.prototype.pointer.call(this, kind, x, y)); this.render(); return r; }
+    textMode() { if (!this.power || this.err) return false; if (this.screen2 === 'doc' && this.page && this.page.type === 'geo') return !!(this.page.cab && this.page.cab.typing && this.page.cab.typing.kind !== 'num'); if (this.screen2 !== 'doc' || this.pop) return true; const p = this.page; if (!p) return true; if (p.type === 'python') return Ti84.prototype.textMode.call(this); return true; }
     press(k) {
       if (k === 'on' || k === 'home') { if (!this.power) { this.power = true; this.render(); return; } }
       if (k === 'off') { this.power = false; this.render(); return; }
@@ -284,6 +287,8 @@
         case 'ls': return this.lsKey(p, k);
         case 'notes': return this.notesKey(p, k);
         case 'python': return this.pyKeyN(k);
+        case 'data': return this.dataKey(p, k);
+        case 'geo': return this.geoKey(p, k);
       }
     }
     /* ---------- home, documents ---------- */
@@ -380,6 +385,7 @@
     fnEval(p, i) { const f = p.fns[i]; if (!f || !f.ast) return () => NaN; return (x) => { try { const v = this.env.bind(f.ast, 'x', x); return typeof v === 'number' ? v : NaN; } catch (e) { return NaN; } }; }
     graphKeyN(p, k) {
       if (p.prompt) {
+        if (k === 'enter' && p.prompt.set) { const v = this.env.ev(parseN(p.prompt.ed.text)); p.prompt.set(v); p.prompt = null; return; }
         if (k === 'enter') { const v = this.env.ev(parseN(p.prompt.ed.text)); p.prompt.vals.push(v); p.prompt.ed = { text: '', pos: 0 }; if (p.prompt.vals.length === 2) { const [a, b] = p.prompt.vals, f = this.fnEval(p, p.prompt.fi), val = Pro.integrate(f, a, b); p.marks.push({ kind: 'int', fi: p.prompt.fi, a, b, val }); p.prompt = null; } else p.prompt.label = 'Upper bound?'; return; }
         if (k === 'esc') { p.prompt = null; return; }
         this.edKey(p.prompt.ed, k); return;
@@ -407,7 +413,8 @@
     loadFn(p) { const f = p.fns[p.fi]; p.ed = { text: f ? f.src : '', pos: f ? f.src.length : 0 }; }
     menuGraph(p) {
       const W = (o) => () => Object.assign(p.win, o);
-      const zoom = { 'Window Settings…': () => this.popup(['XMin=' + fmtN(p.win.Xmin), 'XMax=' + fmtN(p.win.Xmax), 'YMin=' + fmtN(p.win.Ymin), 'YMax=' + fmtN(p.win.Ymax), '(edit: type XMin:=-5 style in entry)'], () => {}),
+      const keysW = ['Xmin', 'Xmax', 'Ymin', 'Ymax'];
+      const zoom = { 'Window Settings…': () => this.popup(keysW.map((k2) => k2.replace('min', 'Min').replace('max', 'Max') + '=' + fmtN(p.win[k2], 6)), (t, i) => { const k2 = keysW[i]; p.prompt = { label: k2.replace('min', 'Min').replace('max', 'Max') + ':', ed: { text: fmtN(p.win[k2], 8), pos: fmtN(p.win[k2], 8).length }, set: (v) => { const w = Object.assign({}, p.win, { [k2]: v }); if (w.Xmin >= w.Xmax || w.Ymin >= w.Ymax) this.err = 'Min must be less than Max'; else p.win[k2] = v; } }; }),
         'Zoom - Standard': W({ Xmin: -10, Xmax: 10, Ymin: -6.67, Ymax: 6.67 }), 'Zoom - In': () => this.zoomN(p, 0.5), 'Zoom - Out': () => this.zoomN(p, 2), 'Zoom - Trig': W({ Xmin: -2 * Math.PI, Xmax: 2 * Math.PI, Ymin: -4, Ymax: 4 }), 'Zoom - Fit': () => this.zoomFit(p), 'Zoom - Square': () => { const a = this.gArea(), ppu = a.w / (p.win.Xmax - p.win.Xmin), cy = (p.win.Ymin + p.win.Ymax) / 2, half = a.h / ppu / 2; p.win.Ymin = cy - half; p.win.Ymax = cy + half; } };
       const live = () => p.fns.map((f, i) => i).filter((i) => p.fns[i] && p.fns[i].ast);
       const an = (kind) => () => { const L = live(); if (!L.length) return; this.popup(L.map((i) => 'f' + (i + 1) + '(x)=' + p.fns[i].src), (t, j) => this.analyze(p, kind, L[j])); };
@@ -507,6 +514,7 @@
       const items = {
         'One-Variable Statistics': () => { const L = this.lsCol(p, p.c).filter((x) => typeof x === 'number'); if (!L.length) { this.err = 'Column is empty'; return; } const s = L.slice().sort((a, b) => a - b), n = L.length, mu = L.reduce((a, b) => a + b, 0) / n, ss = L.reduce((a, b) => a + (b - mu) ** 2, 0), med = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2); S('One-Var: ' + colName(), [['x̄', mu], ['Σx', mu * n], ['sx', Math.sqrt(ss / (n - 1))], ['σx', Math.sqrt(ss / n)], ['n', n], ['MinX', s[0]], ['Q₁X', med(s.slice(0, Math.floor(n / 2)))], ['MedianX', med(s)], ['Q₃X', med(s.slice(Math.ceil(n / 2)))], ['MaxX', s[n - 1]]]); },
         'Linear Regression (mx+b)': () => { const x = this.lsCol(p, p.c), y = this.lsCol(p, p.c + 1), n = Math.min(x.length, y.length); if (n < 2) { this.err = 'Put x in this column and y in the next'; return; } const [b, m] = this.polyFit(x.slice(0, n), y.slice(0, n), 1), mx = x.slice(0, n).reduce((a, c) => a + c, 0) / n, my = y.slice(0, n).reduce((a, c) => a + c, 0) / n, sxy = x.slice(0, n).reduce((a, c, i) => a + (c - mx) * (y[i] - my), 0), sxx = x.slice(0, n).reduce((a, c) => a + (c - mx) ** 2, 0), syy = y.slice(0, n).reduce((a, c) => a + (c - my) ** 2, 0), r = sxy / Math.sqrt(sxx * syy); this.env.fns.set('f1', { params: ['x'], body: parseN(m + '*x+' + b) }); S('LinRegMx', [['m', m], ['b', b], ['r²', r * r], ['r', r], ['RegEqn', 'stored as f1(x)']]); },
+        'Quick Graph': () => { const x = p.names[p.c], y = p.names[p.c + 1]; if (!x) { this.err = 'Name the column first'; return; } this.lsSync(p); const b = this.book; const pg = this.newPage('data'); pg.x = x; if (y) { pg.y = y; pg.plot = 'scatter'; } b.pages.splice(b.cur + 1, 0, pg); b.cur++; },
         'Sort ascending': () => { const L = this.lsCol(p, p.c).slice().sort((a, b) => a - b); for (let r = 0; r < L.length; r++) p.cells[p.c + ',' + r] = L[r]; this.lsSync(p); },
         'Fill column with seq(…)': () => { p.r = -1; p.ed = { text: '=seq(n,n,1,10)', pos: 14 }; },
         'Clear column': () => { for (const key of Object.keys(p.cells)) if (key.startsWith(p.c + ',')) delete p.cells[key]; delete p.formulas[p.c]; this.lsSync(p); },
@@ -577,6 +585,7 @@
     }
     tick() {
       if (this.screen2 === 'doc' && this.page && this.page.type === 'python') { this.screen = 'py'; return Ti84.prototype.tick.call(this); }
+      if (this.screen2 === 'doc' && this.page && this.page.type === 'geo') { const r = this.withGeo(this.page, () => Ti84.prototype.tick.call(this)); this.render(); return r; }
       this.running = false; return false;
     }
     /* ---------- render ---------- */
@@ -633,7 +642,7 @@
     drawDoc() {
       const b = this.book, p = this.page;
       const tabs = this.inScratch ? ['Scratchpad'] : b.pages.map((q, i) => '1.' + (i + 1));
-      const kinds = { calc: 'Calculator', graph: 'Graphs', ls: 'Lists & Spreadsheet', notes: 'Notes', python: 'Python' };
+      const kinds = { calc: 'Calculator', graph: 'Graphs', ls: 'Lists & Spreadsheet', notes: 'Notes', python: 'Python', data: 'Data & Statistics', geo: 'Geometry' };
       this.topBar(this.inScratch ? kinds[p.type] : b.name, tabs, this.inScratch ? 0 : b.cur);
       if (!p) return;
       switch (p.type) {
@@ -641,6 +650,8 @@
         case 'graph': return this.drawGraphN(p);
         case 'ls': return this.drawLs(p);
         case 'notes': return this.drawNotes(p);
+        case 'data': return this.drawData(p);
+        case 'geo': return this.drawGeo(p);
         case 'python': {
           if (!this.py) this.pyOpen();
           const sc = this.scale, cw = this.cw, ch = this.ch, top = this.top, rows = this.rows, cols = this.cols;
@@ -653,6 +664,80 @@
       }
     }
   }
+  /* ---------- Data & Statistics ---------- */
+  const niceStep = (span, n) => { const raw = span / Math.max(1, n), p10 = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p10; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p10; };
+  Object.assign(Nspire.prototype, {
+    listVars() { return [...this.env.vars].filter(([n, v]) => isList(v) && v.length && v.every((x) => typeof x === 'number')).map(([n]) => n); },
+    dataKey(p, k) {
+      if (k !== 'menu') return;
+      const vars = this.listVars();
+      const pickVar = (axis) => () => { if (!vars.length) { this.err = 'No list variables (name a column in Lists & Spreadsheet)'; return; } this.popup(vars.concat(axis === 'y' ? ['(remove Y)'] : []), (t) => { if (t === '(remove Y)') { p.y = null; if (p.plot === 'scatter') p.plot = 'dot'; } else { p[axis] = t; if (axis === 'y') p.plot = 'scatter'; else if (p.plot === 'scatter' && !p.y) p.plot = 'dot'; } }); };
+      const cats = {
+        'Plot Properties': { 'Add X Variable': pickVar('x'), 'Add Y Variable': pickVar('y') },
+        'Plot Type': { 'Dot Plot': () => { p.plot = 'dot'; }, 'Box Plot': () => { p.plot = 'box'; }, 'Histogram': () => { p.plot = 'hist'; }, 'Scatter Plot': () => { if (p.y) p.plot = 'scatter'; else this.err = 'Add a Y variable first'; } },
+        'Analyze': { 'Regression: Linear (mx+b) on/off': () => { p.reg = !p.reg; }, 'Plot Value: mean on/off': () => { p.mean = !p.mean; } },
+      };
+      this.popup(Object.keys(cats), (c) => this.popup(Object.keys(cats[c]), (t) => cats[c][t]()));
+    },
+    drawData(p) {
+      const x0 = 34, y0 = this.top + 8, x1 = this.W - 10, y1 = this.H - 30, ink = [0, 0, 0], blue = [40, 90, 200];
+      const X = p.x ? this.env.vars.get(p.x) : null, Y = p.y ? this.env.vars.get(p.y) : null;
+      if (!isList(X) || !X.length) { this.textAt(20, this.top + 60, 'menu → Plot Properties', [90, 90, 90]); this.textAt(20, this.top + 84, '→ Add X Variable', [90, 90, 90]); this.sText(20, this.top + 120, 'Lists come from named columns in', [90, 90, 90]); this.sText(20, this.top + 132, 'Lists & Spreadsheet (or Quick Graph there).', [90, 90, 90]); return; }
+      const xs = X.filter((v) => typeof v === 'number' && isFinite(v)); if (!xs.length) return;
+      let xmin = Math.min(...xs), xmax = Math.max(...xs); if (xmax === xmin) { xmin -= 1; xmax += 1; } const pad = (xmax - xmin) * 0.08; xmin -= pad; xmax += pad;
+      const sx = (v) => x0 + (v - xmin) / (xmax - xmin) * (x1 - x0);
+      this.rect(x0, y1, x1 - x0, 1, ink);
+      const st = niceStep(xmax - xmin, 6); for (let v = Math.ceil(xmin / st) * st; v <= xmax; v += st) { const px = sx(v); this.rect(Math.round(px), y1, 1, 4, ink); const s = fmtN(+v.toPrecision(6), 5); this.sText(px - s.length * 3, y1 + 6, s); }
+      this.sText((x0 + x1) / 2 - p.x.length * 3, this.H - 12, p.x, [200, 40, 40]);
+      const sorted = xs.slice().sort((a, b) => a - b), n = sorted.length, med = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2), mean = xs.reduce((a, b) => a + b, 0) / n;
+      if (p.plot === 'scatter' && isList(Y)) {
+        const m = Math.min(X.length, Y.length), ys = Y.slice(0, m); let ymin = Math.min(...ys), ymax = Math.max(...ys); if (ymax === ymin) { ymin -= 1; ymax += 1; } const py = (ymax - ymin) * 0.1; ymin -= py; ymax += py;
+        const sy = (v) => y1 - (v - ymin) / (ymax - ymin) * (y1 - y0);
+        this.rect(x0, y0, 1, y1 - y0, ink);
+        const sty = niceStep(ymax - ymin, 5); for (let v = Math.ceil(ymin / sty) * sty; v <= ymax; v += sty) { const q = sy(v); this.rect(x0 - 4, Math.round(q), 4, 1, ink); const s = fmtN(+v.toPrecision(6), 4); this.sText(x0 - 6 - s.length * 6, q - 3, s); }
+        this.sText(4, y0, p.y, [200, 40, 40]);
+        for (let i = 0; i < m; i++) { const cx = sx(X[i]), cy = sy(Y[i]); this.rect(Math.round(cx) - 2, Math.round(cy) - 2, 5, 5, blue); this.rect(Math.round(cx) - 1, Math.round(cy) - 1, 3, 3, [255, 255, 255]); }
+        if (p.reg) { const [b, mm] = this.polyFit(X.slice(0, m), ys, 1), my = ys.reduce((a, c) => a + c, 0) / m, mx = X.slice(0, m).reduce((a, c) => a + c, 0) / m, sxy = X.slice(0, m).reduce((a, c, i) => a + (c - mx) * (ys[i] - my), 0), sxx = X.slice(0, m).reduce((a, c) => a + (c - mx) ** 2, 0), syy = ys.reduce((a, c) => a + (c - my) ** 2, 0), r2 = sxy * sxy / (sxx * syy); this.line(sx(xmin), sy(mm * xmin + b), sx(xmax), sy(mm * xmax + b), [210, 40, 40], 2); this.sText(x0 + 8, y0 + 2, 'y=' + fmtN(mm, 5) + 'x+' + fmtN(b, 5) + '  r²=' + fmtN(r2, 4), [210, 40, 40]); p.regEq = { m: mm, b, r2 }; }
+        return;
+      }
+      if (p.plot === 'dot') {
+        const res = (xmax - xmin) / 60, stacks = {};
+        for (const v of sorted) { const key = Math.round(v / res); stacks[key] = (stacks[key] || 0) + 1; const cx = sx(key * res), cy = y1 - 6 - (stacks[key] - 1) * 9; for (let a = 0; a < 16; a++) this.px(cx + 3 * Math.cos(a / 16 * 6.283), cy + 3 * Math.sin(a / 16 * 6.283), blue); }
+      } else if (p.plot === 'box') {
+        const q1 = med(sorted.slice(0, Math.floor(n / 2))), q3 = med(sorted.slice(Math.ceil(n / 2))), iqr = q3 - q1, lo = sorted.find((v) => v >= q1 - 1.5 * iqr), hi = sorted.slice().reverse().find((v) => v <= q3 + 1.5 * iqr), yc = (y0 + y1) / 2;
+        this.line(sx(lo), yc, sx(q1), yc, ink); this.line(sx(q3), yc, sx(hi), yc, ink);
+        this.rect(Math.round(sx(q1)), yc - 20, Math.round(sx(q3) - sx(q1)), 40, [200, 215, 245]);
+        for (const v of [q1, med(sorted), q3]) this.rect(Math.round(sx(v)), yc - 20, 1, 40, ink);
+        this.line(sx(q1), yc - 20, sx(q3), yc - 20, ink); this.line(sx(q1), yc + 20, sx(q3), yc + 20, ink);
+        for (const v of [lo, hi]) this.rect(Math.round(sx(v)), yc - 6, 1, 12, ink);
+        for (const v of sorted) if (v < lo || v > hi) { this.rect(Math.round(sx(v)) - 2, yc - 2, 5, 5, [210, 40, 40]); }
+        this.sText(x0 + 4, y0 + 2, 'Q1=' + fmtN(q1, 5) + ' Med=' + fmtN(med(sorted), 5) + ' Q3=' + fmtN(q3, 5), [0, 0, 0]);
+      } else if (p.plot === 'hist') {
+        const k = Math.max(3, Math.ceil(Math.log2(n) + 1)), w = (Math.max(...xs) - Math.min(...xs)) / k || 1, b0 = Math.min(...xs), counts = Array(k).fill(0);
+        for (const v of xs) counts[Math.min(k - 1, Math.floor((v - b0) / w))]++;
+        const top = Math.max(...counts);
+        counts.forEach((c, i) => { const xa = sx(b0 + i * w), xb = sx(b0 + (i + 1) * w), h = c / top * (y1 - y0 - 10); this.rect(Math.round(xa), Math.round(y1 - h), Math.max(1, Math.round(xb - xa) - 1), Math.round(h), [120, 160, 235]); this.rect(Math.round(xa), Math.round(y1 - h), Math.max(1, Math.round(xb - xa) - 1), 1, ink); if (c) this.sText(Math.round((xa + xb) / 2) - 3, Math.round(y1 - h) - 10, String(c)); });
+      }
+      if (p.mean) { const mx = sx(mean); for (let q = y0; q < y1; q += 3) this.px(mx, q, [210, 40, 40]); this.sText(mx + 3, y0 + 14, 'mean=' + fmtN(mean, 5), [210, 40, 40]); }
+    },
+  });
+  /* ---------- Geometry (shares the Cabri Jr engine, one figure per page) ---------- */
+  Object.assign(Nspire.prototype, {
+    withGeo(p, fn) {
+      if (!this.appMem) this.appMem = {};
+      if (!p.cab) { delete this.appMem.cabri; p.cab = this.cjState(); }
+      this.appMem.cabri = p.cab;
+      const sa = this.app, ss = this.screen; this.app = { id: 'cabri', st: p.cab }; this.screen = 'app';
+      try { return fn(); } finally { this.app = sa; this.screen = ss; }
+    },
+    geoKey(p, k) {
+      const map = { menu: 'window', esc: 'clear', click: 'enter', tab: 'zoom', ctrlg: 'graph' };
+      let k2 = map[k] || k;
+      if (k.startsWith('T:') && p.cab && p.cab.menu && /^T:[0-9]$/.test(k)) k2 = k.slice(2);
+      this.withGeo(p, () => { this.cjKey(k2); this.cjAnimCheck(); });
+    },
+    drawGeo(p) { this.withGeo(p, () => this.cjDraw()); },
+  });
   // close the results box on any key in Lists & Spreadsheet
   const lsKeyBase = Nspire.prototype.lsKey;
   Nspire.prototype.lsKey = function (p, k) { if (this.lsRes) { this.lsRes = null; if (k === 'enter' || k === 'esc') return; } return lsKeyBase.call(this, p, k); };

@@ -143,7 +143,7 @@
     const p = this.pop, n = p.items.length;
     if (k === 'exit' || k === 'ac') { this.pop = null; return; }
     if (k === 'down') p.sel = (p.sel + 1) % n; else if (k === 'up') p.sel = (p.sel + n - 1) % n;
-    else if (k === 'exe' || /^[1-9]$/.test(k)) { const i = k === 'exe' ? p.sel : +k - 1; if (i < n) { this.pop = null; p.onPick(p.items[i], i); } }
+    else if (k === 'exe' || /^[1-9]$/.test(k)) { const i = k === 'exe' ? p.sel : +k - 1; if (i >= 0 && i < n) { this.pop = null; p.onPick(p.items[i], i); } }
   };
   P.drawPopup = function () {
     const p = this.pop, C = this.color, w = Math.min(this.W - 8, (Math.max(...p.items.map((x) => x.trim().length)) + 3) * 6 + 8), rh = C ? 12 : 8, n = Math.min(p.items.length, Math.floor((this.H - this.top - (C ? 22 : 10)) / rh)), top = Math.max(0, p.sel - n + 1), x0 = this.W - w - 4, y0 = this.top + 2;

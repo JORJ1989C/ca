@@ -452,7 +452,10 @@
       'Graphs: type f1(x)= in the entry line, enter graphs it with a label; ↑↓ pick fN to edit; menu: Window/Zoom (standard, in, out, trig, fit, square), Trace (with dy/dx), Analyze Graph (zero, minimum, maximum, intersection, integral with shading); ctrl+G hides the entry line, then arrows pan',
       'Lists & Spreadsheet: name a column in its top cell (it becomes a list variable), give it a formula in the ◆ row (=seq(n,n,1,10), =xs^2), or type values; cells can hold =a1+b2; menu: One-Variable Statistics, Linear Regression (stores f1(x)), Sort, Clear',
       'Notes: free text; [expression] math boxes show their value live; ctrl+M inserts one. Python: the same Python app with ti_draw, ti_plotlib and ti_system; menu shows its commands',
-      'Coming next: Data & Statistics, Geometry, and the CAS edition']
+      'Data & Statistics: menu → Plot Properties picks list variables for X and Y; Plot Type: dot plot, box plot (with outliers), histogram, scatter; Analyze: linear regression line with r², mean line. In Lists & Spreadsheet, menu → Quick Graph makes one from the current columns',
+      'Geometry: the Cabri-style geometry engine on its own page: menu opens the Create / Construct / Transform / Measure menus (◄► switch menus), arrows or the mouse move the cursor, enter picks or grabs; each page keeps its own figure',
+      'Graphs: Window Settings lets you type XMin, XMax, YMin, YMax',
+      'The CX II CAS edition (exact algebra) arrives with the CAS models in Phase 9']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);
