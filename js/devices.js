@@ -500,5 +500,26 @@
     'Graph&Table: y-editor with check boxes above, graph or table below; Zoom, Trace, G-Solve (Root, Max, Min, Intersect, ∫dx, dy/dx), View Window, table start/step',
     'Statistics: list1–list6, One-/Two-Variable, Linear/Quadratic/Cubic/Exponential/Logarithmic/Power Reg (copy the equation to Graph&Table), StatGraph scatter/histogram/MedBox/dot. Also Spreadsheet, Geometry, eActivity, NumSolve (solve for any variable) and Setup',
     'Stands in for the fx-CP400 ClassPad II and the ClassPad 330 PLUS (whose 160×240 screen was monochrome)'] };
+  /* ---------- HP 50g / 48gII-style RPL ---------- */
+  const kRPL = [
+    fk('', 'f1', '', 'lf1', '', 'rf1'), fk('', 'f2', '', 'lf2', '', 'rf2'), fk('', 'f3', '', 'lf3', '', 'rf3'), fk('', 'f4', '', 'lf4', '', 'rf4'), fk('', 'f5', '', 'lf5', '', 'rf5'), fk('', 'f6', '', 'lf6', '', 'rf6'),
+    fk('APPS', 'apps'), fk('MODE', 'mode'), fk('TOOL', 'tool'), fk('VAR', 'var', 'UPDIR', 'updir', 'HOME', 'homedir'), fk('STO▸', 'sto', 'RCL', 'rcl', 'PURGE', 'purge'), fk('NXT', 'nxt', 'PREV', 'prev'),
+    fk('EVAL', 'eval', '→NUM', 'tonum', 'UNDO', 'undo'), fk("'", 'quote', '"', 'dquote', '«»', 'prog'), fk('◄', 'left', '|◄', 'home'), fk('▲', 'up'), fk('►', 'right', '►|', 'endl'), fk('⇐', 'del', 'DEL', 'delr', 'CLEAR', 'clearall'),
+    fk('MTH', 'mth'), fk('PRG', 'prg'), fk('CAS', 'cas'), fk('▼', 'down'), fk('PLOT', 'plot'), fk('ALPHA', 'alpha'),
+    fk('yˣ', '^', 'eˣ', 'ex', 'LN', 'ln'), fk('√x', 'sqrt', 'x²', 'sq', 'ˣ√y', 'xroot'), fk('SIN', 'sin', 'ASIN', 'asin', '∂', 'deriv'), fk('COS', 'cos', 'ACOS', 'acos', '∫', 'integ'), fk('TAN', 'tan', 'ATAN', 'atan', 'Σ', 'sum'), fk('EEX', 'ee', '10ˣ', 'tenx', 'LOG', 'log'),
+    ['↰', '2nd', 's2 fk'], ['↱', 'g', 'sg fk'], fk('X', 'x', '→', 'arrow', '=', 'eq'), fk('1/x', 'inv', '!', 'fact', 'ABS', 'abs'), fk('(', '(', '( )', 'paren'), fk('÷', '/', ':', 'colon'),
+    nk('7', '7', 'n'), nk('8', '8', 'n'), nk('9', '9', 'n'), nk('×', '*', 'o', '[ ]', 'vec'), nk('+/−', 'neg', 'm'),
+    nk('4', '4', 'n'), nk('5', '5', 'n'), nk('6', '6', 'n'), nk('−', '-', 'o', ')', ')'), nk(',', 'comma', 'm'),
+    nk('1', '1', 'n'), nk('2', '2', 'n'), nk('3', '3', 'n'), nk('+', '+', 'o', '{ }', 'list', '« »', 'prog'), nk('π', 'pi', 'm'),
+    nk('ON', 'cancel', 'c', 'CONT', 'cont', 'OFF', 'off'), nk('0', '0', 'n'), nk('.', '.', 'n'), nk('SPC', 'spc', 'm'), nk('ENTER', 'enter', 'e', '→NUM', 'tonum'),
+  ];
+  const doesRPL = (w) => [
+    'RPL stack machine: type objects and press ENTER, or press a command key. Exact integers of any size (30 ! → all 33 digits), exact fractions (1 3 / → \'1/3\'), reals, complex (1,2), strings, \'algebraics\', lists { }, vectors and matrices [ ], programs « », tagged objects and directories',
+    'Programs: IF THEN ELSE END, CASE, START/FOR … NEXT/STEP, DO UNTIL, WHILE REPEAT, IFERR, local variables → a b « … », recursion; INPUT, PROMPT, HALT/CONT, DISP, WAIT, MSGBOX. Long programs keep running in the background; ON interrupts',
+    'Menus: VAR (press = run/recall, ↰ = store, ↱ = recall), MTH, PRG, CAS (EXPAND, FACTOR, DERIV, RISCH, ∫, lim, TAYLR, Σ, SOLVE, SUBST, PROOT), TOOL; NXT/PREV pages; ALPHA gives a letter menu. ▲ = interactive stack (ECHO VIEW PICK ROLL ROLLD →LIST), ▼ = edit level 1, ► = SWAP, ⇐ = DROP, ENTER = DUP, ↰EVAL… UNDO',
+    'PLOT draws the expression on the stack (or EQ) with ZOOM, TRACE, (X,Y) and FCN: ROOT, EXTR, SLOPE, AREA, F(X); APPS → Numeric solver turns EQ\'s variables into keys (number + key stores, ↰ key solves). MODE: angle, STD/FIX/SCI/ENG, exact/approx, font size',
+    w];
+  D.hp50 = { name: 'RPL-50', cls: 'RPL graphing calculator', standsFor: 'hp-50g', skin: 'hp50', screen: 'pixel', pw: 262, ph: 160, mono: true, shift: true, cols: 30, make: () => new RPL({ w: 262, h: 160, model: '50g' }), keys: kRPL, annList: [], does: doesRPL('131×80 screen drawn at double resolution; the CAS downloads on first symbolic command') };
+  D.hp48 = { name: 'RPL-48', cls: 'RPL graphing calculator', standsFor: 'hp-48gii', skin: 'hp48', screen: 'pixel', pw: 262, ph: 128, mono: true, shift: true, cols: 30, make: () => new RPL({ w: 262, h: 128, model: '48gII' }), keys: kRPL, annList: [], does: doesRPL('131×64 screen drawn at double resolution (fewer stack levels than the 50g)') };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

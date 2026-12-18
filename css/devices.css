@@ -136,3 +136,13 @@
 .dev[data-skin=cp400] .keys .nk{grid-column:span 6;min-height:36px}
 .dev[data-skin=cp400] .keys{column-gap:6px;row-gap:9px}
 .dev[data-skin=cp400] #pix{cursor:pointer;touch-action:none}
+.dev[data-skin=hp50],.dev[data-skin=hp48]{--body:#1d1f22;--edge:#0b0c0d;--key:#2a2d31;--keyInk:#f2f2f2;--fn:#3a3e44;--fnInk:#fff;--op:#33373c;--opInk:#fff;--eq:#3a3e44;--eqInk:#fff;--mem:#2f3237;--memInk:#eee;--clr:#3a3e44;--clrInk:#fff;--line:#555;--s2:#b48be0;--s2ink:#c9a6f0;--gink:#ff9a3c;--g1:#ff9a3c;--g1ink:#111;--lcd:#b9c3ad;--lcdInk:#111;width:min(400px,100%);border-radius:20px 20px 46px 46px}
+.dev[data-skin=hp48]{--body:#1f2a36;--key:#2b3846;--fn:#3a4a5a}
+.dev[data-skin=hp50] .keys .fk,.dev[data-skin=hp48] .keys .fk{grid-column:span 5;font-size:11px;min-height:28px}
+.dev[data-skin=hp50] .keys .nk,.dev[data-skin=hp48] .keys .nk{grid-column:span 6;min-height:34px}
+.dev[data-skin=hp50] .keys,.dev[data-skin=hp48] .keys{column-gap:5px;row-gap:19px}
+.dev[data-skin=hp50] .keys button b,.dev[data-skin=hp48] .keys button b{bottom:auto;top:-15px;left:0;right:auto;width:auto;padding-left:2px}
+.dev[data-skin=hp50] .keys button i,.dev[data-skin=hp48] .keys button i{left:auto;right:0;top:-15px;bottom:auto;width:auto;padding-right:2px;text-align:right}
+.dev[data-skin=hp50] .keys button.sg,.dev[data-skin=hp48] .keys button.sg{--k:#ff9a3c;--ki:#111}
+.dev[data-skin=hp50] .keys button.s2,.dev[data-skin=hp48] .keys button.s2{--k:#b48be0;--ki:#111}
+.dev[data-skin=hp50] .keys button b,.dev[data-skin=hp48] .keys button b,.dev[data-skin=hp50] .keys button i,.dev[data-skin=hp48] .keys button i{font-size:8px;letter-spacing:-.2px;max-width:50%;overflow:hidden;white-space:nowrap}
