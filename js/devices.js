@@ -359,14 +359,14 @@
   const nk = (l, c, cls, sub, c2, al, c3) => [l, c, cls + ' nk', sub, c2, al, c3];
   const kCasio = [
     fk('F1', 'f1', 'TRACE', 'trace'), fk('F2', 'f2', 'ZOOM', 'zoom'), fk('F3', 'f3', 'V-WIN', 'vwin'), fk('F4', 'f4', 'SKETCH', 'sketch'), fk('F5', 'f5', 'G-SOLV', 'gsolv'), fk('F6', 'f6', 'G⇔T', 'f6'),
-    ['SHIFT', '2nd', 's2 fk'], fk('OPTN', 'optn'), fk('VARS', 'vars'), fk('MENU', 'menu', 'SET UP', 'setup'), fk('◄', 'left'), fk('►', 'right'),
+    ['SHIFT', '2nd', 's2 fk'], fk('OPTN', 'optn'), fk('VARS', 'vars', 'PRGM', 'prgm'), fk('MENU', 'menu', 'SET UP', 'setup'), fk('◄', 'left'), fk('►', 'right'),
     ['ALPHA', 'g', 'sg fk'], fk('x²', 'sq', '√', 'sqrt', 'r', 'L:r'), fk('^', '^', 'ˣ√', 'xrt', 'θ', 'L:θ'), fk('EXIT', 'exit', 'QUIT', 'exit'), fk('▲', 'up'), fk('▼', 'down'),
     fk('X,θ,T', 'xt', '', '', 'A', 'L:A'), fk('log', 'log', '10ˣ', 'tenx', 'B', 'L:B'), fk('ln', 'ln', 'eˣ', 'ex', 'C', 'L:C'), fk('sin', 'sin', 'sin⁻¹', 'asin', 'D', 'L:D'), fk('cos', 'cos', 'cos⁻¹', 'acos', 'E', 'L:E'), fk('tan', 'tan', 'tan⁻¹', 'atan', 'F', 'L:F'),
     fk('a b/c', 'frac', '', '', 'G', 'L:G'), fk('F↔D', 'fd', '', '', 'H', 'L:H'), fk('(', '(', '∛', 'cbrt', 'I', 'L:I'), fk(')', ')', 'x⁻¹', 'inv', 'J', 'L:J'), fk(',', ',', '', '', 'K', 'L:K'), fk('→', 'sto', '', '', 'L', 'L:L'),
     nk('7', '7', 'n', '', '', 'M', 'L:M'), nk('8', '8', 'n', '', '', 'N', 'L:N'), nk('9', '9', 'n', '', '', 'O', 'L:O'), nk('DEL', 'del', 'm', 'INS', 'del'), nk('AC/ON', 'ac', 'c', 'OFF', 'off'),
     nk('4', '4', 'n', '', '', 'P', 'L:P'), nk('5', '5', 'n', '', '', 'Q', 'L:Q'), nk('6', '6', 'n', '', '', 'R', 'L:R'), nk('×', '*', 'o', '{', '{', 'S', 'L:S'), nk('÷', '/', 'o', '}', '}', 'T', 'L:T'),
     nk('1', '1', 'n', 'List', 'list', 'U', 'L:U'), nk('2', '2', 'n', 'Mat', 'mat', 'V', 'L:V'), nk('3', '3', 'n', '', '', 'W', 'L:W'), nk('+', '+', 'o', '[', '[', 'X', 'L:X'), nk('−', '-', 'o', ']', ']', 'Y', 'L:Y'),
-    nk('0', '0', 'n', 'i', 'i', 'Z', 'L:Z'), nk('.', '.', 'n', '=', 'eq', '␣', 'space'), nk('×10ˣ', 'ee', 'n', 'π', 'pi'), nk('(−)', 'neg', 'n', 'Ans', 'ans'), nk('EXE', 'exe', 'e'),
+    nk('0', '0', 'n', 'i', 'i', 'Z', 'L:Z'), nk('.', '.', 'n', '=', 'eq', '␣', 'space'), nk('×10ˣ', 'ee', 'n', 'π', 'pi', '"', 'quote'), nk('(−)', 'neg', 'n', 'Ans', 'ans'), nk('EXE', 'exe', 'e'),
   ];
   const doesCasio = (color) => [
     'MAIN MENU of icons' + (color ? ' (color)' : '') + ': arrows + EXE, or press the icon key (1–9, X,θ,T=A, log=B…). MENU returns here; SHIFT MENU is SET UP (angle, Math/Line input)',
@@ -376,7 +376,13 @@
     'STATISTICS: List 1–6 editor; F2 CALC → 1-VAR, 2-VAR, REG (ax+b, quadratic, cubic, log, exp, power) with r and r²; COPY puts the fit into Y1, DRAW shows scatter plus curve; F1 GRAPH draws List1 vs List2',
     'EQUATION: F1 SIMUL (2–6 unknowns), F2 POLY (degree 2–6, complex roots), F3 SOLVER (type an equation with = from SHIFT ., set the other variables, F6 SOLVE; shows Lft and Rgt)',
     'Errors appear as Syntax / Math / Dimension ERROR boxes: press EXIT',
-    'Coming next round: Program, Recursion, Conic Graphs, Dyna Graph, Financial, Distribution and Python',
+    'PROGRAM (Casio-BASIC): F1 EXE, F2 EDIT, F3 NEW; five sample programs. In the editor F3–F5 and ▷ open COM (If Then Else IfEnd For To Step Next While WhileEnd Do LpWhile), CTL (Prog Return Break Stop), JUMP (Lbl Goto ⇒ Isz Dsz), I/O (Locate Getkey ? ◢ ClrText), REL and GRPH (ViewWindow Plot F-Line Circle Text Cls Graph Y=); type with your keyboard (-> becomes →, => becomes ⇒); AC/ON breaks a running program',
+    'RECURSION: an= or an+1= (F1 TYPE, F2 n, F3 an), F5 SET start/end/a0, F6 TABLE',
+    'CONIC GRAPHS: 9 forms (parabolas, circles, ellipse, hyperbolas): set the values, F6 DRAW, F5 G-SOLV for vertex, focus, directrix, center, radius, vertices, asymptotes, eccentricity',
+    'DYNA GRAPH: animates Y1 while a variable (ALPHA letter) runs from Start to End by Step; ◄► change the speed',
+    'FINANCIAL: SIMPLE (SI, SFV), CMPD (solve n, I%, PV, PMT, FV), CASH (NPV, IRR, NFV from List 1), AMORT (BAL, INT, PRN, ΣINT, ΣPRN), CNVRT (EFF, APR), DAYS',
+    'DISTRIBUTION: normal (P.D, C.D with DRAW, inverse), binomial, Poisson, geometric, Student-t and χ²',
+    'PYTHON: the same Python app as the TI-84 exhibits plus Casio modules casioplot, turtle and matplotlib.pyplot; F1–F5 are its soft keys',
   ];
   D.cg50 = { name: 'C-G50', cls: 'Color graphing calculator', standsFor: 'casio-cg50', skin: 'cg50', screen: 'pixel', pw: 384, ph: 216, shift: true, cols: 30, make: () => new CasioG({ w: 384, h: 216, color: true, model: 'cg50' }), keys: kCasio, annList: [], does: doesCasio(true) };
   D.c9750 = { name: 'C-9750', cls: 'Monochrome graphing calculator', standsFor: 'casio-9750g3', skin: 'c9750', screen: 'pixel', pw: 128, ph: 64, shift: true, cols: 30, make: () => new CasioG({ w: 128, h: 64, color: false, model: '9750' }), keys: kCasio, annList: [], does: doesCasio(false) };

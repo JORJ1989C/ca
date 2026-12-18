@@ -21,6 +21,10 @@ The page opens in a walkable 3D hall (**Exit to 2D view** returns to the classic
 - Gamepad: left stick walks, right stick looks, **A** picks up. While holding: D-pad or left stick chooses a key, **A** presses, **X** 2nd/SHIFT/f, **Y** ALPHA/g, LT/RT zoom, right stick tilts, **B** puts it down, Start exits.
 - Touch: drag the lower left to walk, drag elsewhere to look, tap a calculator to pick it up, tap its keys.
 
+## Controller on the 2D page
+
+A gamepad also works outside the hall: the D-pad or left stick moves a highlight over the calculator's keys, **A** presses, **B** clears, **X** is 2nd/SHIFT, **Y** is ALPHA, **LB/RB** switch calculators, the right stick scrolls, **Select** opens the description and **Start** enters the 3D hall.
+
 ## Tests
 
 The calculator engines are plain JavaScript and run under Node. `npm install` fetches the Python runtime used by the Python app tests (they are skipped without it):

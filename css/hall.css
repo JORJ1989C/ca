@@ -22,3 +22,6 @@
 #hallStage .slot{width:760px;padding:10px;display:inline-block;vertical-align:top}
 @media (prefers-reduced-motion:reduce){.hud .cross{transition:none}}
 .hud .hint.up{bottom:auto;top:14px;max-width:min(640px,60vw)}
+.keys button.padfocus{outline:3px solid #ffd54a;outline-offset:2px;z-index:3}
+.padhint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:rgba(20,22,28,.88);color:#fff;padding:10px 16px;border-radius:10px;font:600 14px/1.4 system-ui,sans-serif;max-width:min(900px,94vw);text-align:center}
+.padhint[hidden]{display:none}

@@ -267,11 +267,54 @@ def _mk_hub(name):
         m.__getattr__ = ga
         return m
     return f
-_FACT = {'time': _mk_time, 'ti_system': _mk_system, 'ti_draw': _mk_draw, 'ti_plotlib': _mk_plot, 'ce_turtl': _mk_turtle, 'ti_hub': _mk_hub('ti_hub'), 'ti_rover': _mk_hub('ti_rover')}
+def _mk_casioplot():
+    def set_pixel(x, y, color=(0, 0, 0)): _emit('px', float(x), float(y), *_col(color))
+    def get_pixel(x, y): return (255, 255, 255)
+    def draw_string(x, y, text, color=(0, 0, 0), size='medium'): _emit('text', float(x), float(y) + {'small': 7, 'medium': 9, 'large': 14}.get(str(size), 9), str(text), *_col(color), 2 if str(size) == 'large' else 1)
+    def clear_screen(): _emit('clr_g', 255, 255, 255)
+    def show_screen(): _emit('show')
+    return _mod('casioplot', locals())
+def _mk_turtle_std():
+    T = _mk_turtle().Turtle(); m = types.ModuleType('turtle')
+    for name in dir(T):
+        if not name.startswith('_'): setattr(m, name, getattr(T, name))
+    m.Turtle = type(T)
+    return m
+def _mk_mpl():
+    p = _mk_plot(); st = {'auto': True, 'xs': [], 'ys': []}
+    pp = types.ModuleType('matplotlib.pyplot')
+    def axis(lim=None):
+        if lim in ('off', 'on'): return
+        if lim: p.window(*lim); st['auto'] = False
+    def _prep(xs, ys):
+        if st['auto'] and xs: p.auto_window(list(xs), list(ys))
+    def plot(x, y=None, color='b'):
+        if y is None: y = x; x = list(range(len(y)))
+        if isinstance(x, (int, float)): x, y = [x], [y]
+        _prep(x, y); p.color(*{'b': (0, 0, 255), 'r': (255, 0, 0), 'g': (0, 150, 0), 'k': (0, 0, 0), 'm': (255, 0, 255), 'c': (0, 160, 220), 'y': (200, 180, 0)}.get(str(color)[:1], (0, 0, 255)))
+        if len(x) == 1: p.plot(x[0], y[0], 'o')
+        else: p.plot(list(x), list(y), '.')
+    def scatter(x, y): _prep(x, y); p.scatter(list(x), list(y), 'o')
+    def text(x, y, s): p._emit_text(x, y, s) if hasattr(p, '_emit_text') else None
+    def grid(on=True):
+        if on: p.grid(1, 1, 'dot')
+    def show(): p.axes('on'); p.show_plot()
+    def bar(x, h, width=0.8):
+        _prep(list(x) + [max(x) + width], [0] + list(h))
+        for a, b in zip(x, h): p.line(a - width / 2, 0, a - width / 2, b); p.line(a - width / 2, b, a + width / 2, b); p.line(a + width / 2, b, a + width / 2, 0)
+    def clf(): p.cls()
+    p.cls()
+    for k, v in dict(axis=axis, plot=plot, scatter=scatter, text=text, grid=grid, show=show, bar=bar, clf=clf, cla=clf).items(): setattr(pp, k, v)
+    pkg = types.ModuleType('matplotlib'); pkg.pyplot = pp
+    return pkg
+_FACT = {'casioplot': _mk_casioplot, 'turtle': _mk_turtle_std, 'matplotlib': _mk_mpl, 'time': _mk_time, 'ti_system': _mk_system, 'ti_draw': _mk_draw, 'ti_plotlib': _mk_plot, 'ce_turtl': _mk_turtle, 'ti_hub': _mk_hub('ti_hub'), 'ti_rover': _mk_hub('ti_rover')}
 _orig_import = builtins.__import__
 def _imp(name, globals=None, locals=None, fromlist=(), level=0):
     mods = _G['mods']
     if name in mods: return mods[name]
+    if name == 'matplotlib.pyplot':
+        pkg = mods.get('matplotlib') or _FACT['matplotlib'](); mods['matplotlib'] = pkg
+        return pkg.pyplot if fromlist else pkg
     if name in _FACT:
         m = _FACT[name](); mods[name] = m; return m
     if name in ('math', 'random', 'builtins', 'cmath'): return _orig_import(name, globals, locals, fromlist, level)
@@ -679,8 +722,10 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
     py.out[py.out.length - 1] += parts[0];
     for (let j = 1; j < parts.length; j++) py.out.push(parts[j]);
   };
-  const ROWS = 11, COLS = 26;
+  let ROWS = 11, COLS = 26;
+  P.pyDims = function () { ROWS = Math.max(3, Math.min(14, this.rows - 1)); COLS = Math.max(16, Math.min(34, this.cols)); };
   P.pyApply = function (ev) {
+    this.pyDims();
     const py = this.py, p = py.play, T = this.top, k = ev[0];
     switch (k) {
       case 'out': this.pyOut(ev[1]); return;
@@ -763,6 +808,7 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
   /* ---------- drawing the app ---------- */
   P.pyStatusBar = function () {
     const py = this.py;
+    if (!this.color) return;
     this.rect(0, 0, this.W, this.top - 2, [228, 232, 238]);
     const where = py.play ? (py.play.wait === 'input' ? 'INPUT' : py.play.wait ? 'PAUSED' : 'RUNNING') : py.loading ? 'LOADING' : { files: 'FILES', edit: 'EDITOR', shell: 'SHELL', newname: 'NEW FILE' }[py.scr];
     this.textPx(4, 5, 'PYTHON  ' + where, [40, 60, 120]);
@@ -771,6 +817,7 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
     if (py.play && !py.play.wait) this.rect(this.W - 10, 5, 6, 8, [200, 40, 40]);
   };
   P.pySoft = function (labels) {
+    if (this.appSoft && (!this.color || this.cg)) return this.appSoft(labels);
     const y = this.H - 18, w = this.W / 5;
     this.rect(0, y, this.W, 18, [36, 56, 104]);
     labels.forEach((l, j) => { if (!l) return; const x = Math.round(j * w); if (j) this.rect(x, y + 2, 1, 14, [120, 140, 180]); this.textPx(Math.round(x + (w - 6 * l.length) / 2), y + 6, l, [255, 255, 255]); });
@@ -795,6 +842,7 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
   };
   P.pyRender = function () {
     const py = this.py;
+    this.pyDims();
     this.clear();
     if (py.view === 'gfx' && py.gfx && py.play) { this.fb.set(py.gfx); this.pyStatusBar(); return; }
     this.pyStatusBar();
@@ -816,7 +864,7 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
       return this.pySoft(['Run', 'Edit', 'New', 'Shell', 'Manage']);
     }
     if (py.scr === 'edit') {
-      const e = py.ed, L = py.files[e.name], R = 10;
+      const e = py.ed, L = py.files[e.name], R = ROWS - 1;
       if (e.line < e.top) e.top = e.line; if (e.line >= e.top + R) e.top = e.line - R + 1;
       if (e.pos < e.left) e.left = e.pos; if (e.pos >= e.left + COLS) e.left = e.pos - COLS + 1;
       const head = ('EDITOR: ' + e.name).padEnd(COLS - 8) + ('Ln ' + (e.line + 1)).padStart(8);
@@ -835,7 +883,7 @@ def _run(code, answers, seed, lists, regeq, shell, fname):
       }
       rows.push(...wrap(s));
     });
-    const R = 11, vis = rows.slice(-R);
+    const R = ROWS, vis = rows.slice(-R);
     vis.forEach((s, j) => {
       const cur = s.indexOf('\u0001'); const t = s.replace('\u0001', '');
       const err = /^(Traceback|  File |[A-Za-z]*Error|KeyboardInterrupt|\[stopped)/.test(t);

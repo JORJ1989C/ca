@@ -323,6 +323,62 @@
     finally { b.disabled = false; b.textContent = t; }
   }
   $('#hallBtn').addEventListener('click', () => enterHall(false));
+  /* ---------------- gamepad on the 2D page ---------------- */
+  const pad = { prev: [], navT: 0, cur: null, on: false, hintT: 0 };
+  const padKeys = () => (U ? [...U.el.querySelectorAll('button')].filter((x) => x.getBoundingClientRect().width > 0) : []);
+  function padFocus(btn) {
+    if (pad.cur) pad.cur.classList.remove('padfocus');
+    pad.cur = btn || null;
+    if (btn) { btn.classList.add('padfocus'); const r = btn.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 10) btn.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  const padDefault = () => { const bs = padKeys(); return bs.find((x) => ['enter', '=', 'exe'].includes(x.dataset.cmd)) || bs[Math.floor(bs.length / 2)]; };
+  function padMove(dx, dy) {
+    if (!pad.cur) return padFocus(padDefault());
+    const c = pad.cur.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    let best = null, bs = Infinity;
+    for (const x of padKeys()) {
+      if (x === pad.cur) continue;
+      const r = x.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy, along = ex * dx + ey * dy, across = Math.abs(ex * dy - ey * dx);
+      if (along < 4) continue;
+      const sc = along + across * 2.2; if (sc < bs) { bs = sc; best = x; }
+    }
+    if (best) padFocus(best);
+  }
+  function padPress(btn) { if (!btn || !U) return; btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 110); U.click(btn); }
+  function padFind(cmds) { const bs = padKeys(); for (const c of cmds) { const x = bs.find((y) => y.dataset.cmd === c); if (x) return x; } return null; }
+  let padLast = performance.now();
+  function padLoop(now) {
+    requestAnimationFrame(padLoop);
+    const dt = Math.min(0.1, (now - padLast) / 1000); padLast = now;
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean)[0] : null;
+    if (!gp) { if (pad.on) { pad.on = false; padFocus(null); $('#padHint').hidden = true; } return; }
+    const btns = gp.buttons.map((x) => x.pressed), down = (i) => btns[i] && !pad.prev[i];
+    if (window.Museum.hallOpen) { pad.prev = btns; return; }
+    const ax = gp.axes.map((v) => (Math.abs(v) < 0.2 ? 0 : v));
+    const any = btns.some(Boolean) || ax.some((v) => Math.abs(v) > 0.5);
+    if (!pad.on && !any) { pad.prev = btns; return; }
+    if (!pad.on) { pad.on = true; $('#padHint').hidden = false; clearTimeout(pad.hintT); pad.hintT = setTimeout(() => { $('#padHint').hidden = true; }, 9000); }
+    if (pad.cur && !pad.cur.isConnected) pad.cur = null;
+    if (U && !pad.cur) padFocus(padDefault());
+    let nx = 0, ny = 0;
+    if (down(12)) ny = -1; else if (down(13)) ny = 1; else if (down(14)) nx = -1; else if (down(15)) nx = 1;
+    pad.navT -= dt;
+    if (!nx && !ny && (Math.abs(ax[0]) > 0.6 || Math.abs(ax[1]) > 0.6) && pad.navT <= 0) { if (Math.abs(ax[0]) > Math.abs(ax[1])) nx = Math.sign(ax[0]); else ny = Math.sign(ax[1]); pad.navT = 0.17; }
+    if (Math.abs(ax[0]) < 0.3 && Math.abs(ax[1]) < 0.3) pad.navT = 0;
+    if (nx || ny) padMove(nx, ny);
+    if (down(0)) padPress(pad.cur);
+    if (down(1)) padPress(padFind(['exit', 'clear', 'clx', 'ac', 'onc', 'cec', 'c', 'ce', 'back', 'onac']));
+    if (down(2)) padPress(padFind(['2nd', 'f']));
+    if (down(3)) padPress(padFind(['g']));
+    if (down(4)) step(-1);
+    if (down(5)) step(1);
+    if (down(8)) { const d = $('#plaque .desc'); if (d) d.open = !d.open; }
+    if (down(9)) enterHall(false);
+    if (ax[3]) scrollBy(0, ax[3] * 900 * dt);
+    pad.prev = btns;
+  }
+  requestAnimationFrame(padLoop);
+  addEventListener('gamepadconnected', () => { $('#padHint').hidden = false; clearTimeout(pad.hintT); pad.hintT = setTimeout(() => { $('#padHint').hidden = true; }, 9000); });
   function start(saved) {
     S = Object.assign(S, saved || {});
     if (!THEMES.find((t) => t.id === S.theme)) S.theme = 'museum';
