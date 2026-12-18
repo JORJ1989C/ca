@@ -7,7 +7,16 @@
 <meta name="claude:search" content="An in-browser museum of TI, HP and Casio calculators. Visitors browse a catalog of every model with its display, firmware and operating system, and play working calculator simulators with original designs, pressing keys on screen or with the keyboard. The look can be switched between several styles, such as blueprint, amber terminal, Bauhaus and risograph.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>
+  // three.js for the 3D hall: use the copy in vendor/ when it is there (GitHub copy), otherwise the CDN.
+  (function () {
+    var local = false;
+    try { var x = new XMLHttpRequest(); x.open('HEAD', 'vendor/three/three.module.js', false); x.send(); local = x.status >= 200 && x.status < 300; } catch (e) { local = false; }
+    var m = document.createElement('script'); m.type = 'importmap';
+    m.textContent = JSON.stringify({ imports: local ? { three: './vendor/three/three.module.js', 'three/addons/': './vendor/three/addons/' } : { three: 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js', 'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/' } });
+    document.currentScript.after(m);
+  })();
+</script>
 <link rel="stylesheet" href="css/museum.css">
 <link rel="stylesheet" href="css/hall.css">
 <link rel="stylesheet" href="css/devices.css">

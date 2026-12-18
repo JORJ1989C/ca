@@ -45,3 +45,11 @@ The CAS exhibits use [Algebrite](https://github.com/davidedc/Algebrite) (MIT lic
 ## Credits
 
 The style palettes are adapted from the film styles in [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (CC BY-NC 4.0 docs).
+
+## Works without a CDN
+
+`vendor/` holds unmodified copies of three.js 0.187.0 (3D hall), Algebrite 1.4.0 (CAS) and
+Pyodide 314.0.8 (Python), with their licenses in `vendor/LICENSES.txt`. The page uses these
+local copies when they are present and falls back to cdn.jsdelivr.net when they are not, so the
+museum runs fully offline when served from this repository (for example with
+`python3 -m http.server`).
