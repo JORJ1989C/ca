@@ -8,7 +8,7 @@
   const PHASES = [
     ['Basic & elementary', 'Complete'], ['TI scientific', 'Complete'], ['Casio & HP scientific', 'Complete'],
     ['Financial', 'Complete'], ['TI-84 core', 'Complete'], ['TI-84 programming & apps', 'Complete'],
-    ['Casio & HP graphing', 'Complete'], ['TI-Nspire CX II', 'Complete'], ['CAS models', 'Complete'], ['HP Prime & RPL', 'Next']
+    ['Casio & HP graphing', 'Complete'], ['TI-Nspire CX II', 'Complete'], ['CAS models', 'Complete'], ['HP Prime & RPL', 'Complete']
   ];
   const CATS = [['all', 'All'], ['graphing', 'Graphing'], ['scientific', 'Scientific'], ['financial', 'Financial'], ['basic', 'Basic & elementary']];
   const BRANDS = [['all', 'All makers'], ['TI', 'TI'], ['HP', 'HP'], ['Casio', 'Casio'], ['play', 'Playable now']];
@@ -294,7 +294,7 @@
     if (location.hash === '#' + c.dataset.id) showExhibit(c.dataset.id); else location.hash = c.dataset.id;
     document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class="${i === 9 ? 'now' : ''}"><b>${i + 1}. ${n}</b>${s}</li>`).join('');
+  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class=""><b>${i + 1}. ${n}</b>${s}</li>`).join('');
 
   addEventListener('claude:export', (e) => e.detail.setRows('#grid', CATALOG.map((x) => ({ Maker: x.brand, Model: x.model, Type: catName(x.cat), Display: x.display, Firmware: x.fw, 'Operating system': x.os, Notes: x.notes, Simulator: x.sim ? 'Playable' : 'Phase ' + x.phase }))));
 

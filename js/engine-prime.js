@@ -14,7 +14,7 @@
   const store = { get(k) { try { const v = root.localStorage && root.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }, set(k, v) { try { if (root.localStorage) root.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } } };
   const TB = 18, SB = 22;
   const C = { title: [36, 52, 84], titleInk: [240, 244, 252], soft: [214, 222, 236], softOn: [40, 100, 200], ink: [10, 14, 30], kw: [20, 80, 200], dim: [110, 118, 136], sel: [200, 220, 252], fn: [200, 40, 50], str: [30, 130, 60] };
-  const APPS = [['fun', 'Function', [210, 60, 70]], ['solve', 'Solve', [40, 120, 210]], ['stat', 'Statistics 2Var', [60, 160, 90]], ['sheet', 'Spreadsheet', [40, 150, 160]], ['geo', 'Geometry', [130, 90, 200]], ['prgm', 'Programs', [190, 110, 40]]];
+  const APPS = [['fun', 'Function', [210, 60, 70]], ['solve', 'Solve', [40, 120, 210]], ['stat', 'Statistics 2Var', [60, 160, 90]], ['sheet', 'Spreadsheet', [40, 150, 160]], ['geo', 'Geometry', [130, 90, 200]], ['par', 'Parametric', [230, 120, 30]], ['pol', 'Polar', [30, 160, 200]], ['prgm', 'Programs', [190, 110, 40]]];
   const SAMPLE = 'EXPORT HYPOT(a,b)\nBEGIN\n  RETURN √(a^2+b^2);\nEND;\n\nEXPORT COUNTDOWN(n)\nBEGIN\n  LOCAL k;\n  FOR k FROM n DOWNTO 1 DO\n    PRINT(k);\n  END;\n  PRINT("Liftoff!");\nEND;\n\nEXPORT COLLATZ(n)\nBEGIN\n  LOCAL steps:=0;\n  WHILE n>1 DO\n    IF n MOD 2==0 THEN n:=n/2; ELSE n:=3*n+1; END;\n    steps:=steps+1;\n  END;\n  RETURN steps;\nEND;\n';
   const KWS = ['EXPORT', 'BEGIN', 'END', 'LOCAL', 'IF', 'THEN', 'ELSE', 'CASE', 'DEFAULT', 'FOR', 'FROM', 'TO', 'DOWNTO', 'STEP', 'DO', 'WHILE', 'REPEAT', 'UNTIL', 'RETURN', 'BREAK', 'CONTINUE', 'AND', 'OR', 'NOT', 'XOR', 'MOD'];
 
@@ -104,7 +104,7 @@
     wb() { return this.H - SB; }
     kbShown() { return false; }
     work(fn) { return this.view(TB, this.H - SB, fn); }
-    textMode() { return !!this.power && !this.err && !this.rbox && !this.pop && this.vw !== 'apps' && !(this.vw === 'app' && this.sub === 'plot') && !(this.vw === 'app' && this.app === 'geo'); }
+    textMode() { if (this.job2 && this.wait2 && this.wait2.input) return true; return !!this.power && !this.err && !this.rbox && !this.pop && this.vw !== 'apps' && !(this.vw === 'app' && this.sub === 'plot') && !(this.vw === 'app' && this.app === 'geo'); }
     /* ---------- programs ---------- */
     compileAll(quiet) {
       this.progs = new Map(); const errs = [];
@@ -135,12 +135,16 @@
           else if (L.has(nm)) L.set(nm, v); else this.env.vars.set(nm, v);
           L.set('__last', v); return;
         }
-        case 'expr': { const m = /^(PRINT|MSGBOX|WAIT)\s*\(([\s\S]*)\)$/i.exec(st.e) || /^(PRINT)$/i.exec(st.e);
+        case 'expr': {
+          const mi = /^INPUT\s*\(\s*([A-Za-zθ_]\w*)\s*(?:,\s*("[^"]*"))?\s*(?:,\s*("[^"]*"))?[^)]*\)$/i.exec(st.e);
+          if (mi) { const nm = mi[1].toLowerCase(), cur = L.has(nm) ? L.get(nm) : this.env.vars.has(nm) ? this.env.vars.get(nm) : 0; this.inputVal = undefined; yield { input: { title: mi[2] ? mi[2].slice(1, -1) : 'Input', label: (mi[3] ? mi[3].slice(1, -1) : mi[1]) + '=', def: typeof cur === 'number' ? fmtN(cur) : '' } }; const v = this.inputVal; if (L.has(nm) || !this.env.vars.has(nm)) L.set(nm, v); else this.env.vars.set(nm, v); L.set('__last', v); return; }
+          const m = /^(PRINT|MSGBOX|WAIT)\s*\(([\s\S]*)\)$/i.exec(st.e) || /^(PRINT)$/i.exec(st.e);
           if (m) {
             const f = m[1].toUpperCase(), a = m[2] !== undefined && m[2].trim() ? ev(m[2]) : '';
             const txt = typeof a === 'string' ? a : Array.isArray(a) ? '{' + a.map((x) => fmtN(x)).join(',') + '}' : fmtN(a);
             if (f === 'PRINT') { if (m[2] === undefined || !m[2].trim()) this.term = []; else this.term.push(txt); this.showTerm = true; return; }
             if (f === 'MSGBOX') { this.msgbox = txt; yield { key: true }; return; }
+            if (f === 'INPUT') { /* handled below */ }
             if (f === 'WAIT') { const t = typeof a === 'number' ? a : 0; if (t > 0) { yield { sleep: Date.now() + t * 1000 }; } else yield { key: true }; return; }
           }
           L.set('__last', ev(st.e)); return; }
@@ -216,6 +220,7 @@
     key(k) {
       if (k === 'exe') k = 'enter'; if (k === 'esc') k = 'esc'; if (k === 'bksp') k = 'del'; if (k === 'T:  ') k = 'tab';
       if (this.msgbox !== null && this.msgbox !== undefined && this.wait2 && this.wait2.key) { this.msgbox = null; this.wait2 = null; this.step2(); return; }
+      if (this.job2 && this.wait2 && this.wait2.input) { const w = this.wait2; if (!w.ed) w.ed = { text: w.input.def, pos: w.input.def.length, fresh: true }; if (k === 'enter') { const v = this.pplEval(w.ed.text || '0', new Map()); this.inputVal = v; this.wait2 = null; this.step2(); return; } if (k === 'esc' || k === 'on') { this.job2 = null; this.wait2 = null; this.running = false; this.err = 'Program interrupted'; return; } if (w.ed.fresh && this.keyText(k) !== null) { w.ed.text = ''; w.ed.pos = 0; } w.ed.fresh = false; this.edKey(w.ed, k); return; }
       if (this.job2 && this.wait2 && this.wait2.key) { this.wait2 = null; this.step2(); return; }
       if (this.job2) { if (k === 'on' || k === 'esc' || k === 'clear') { this.job2 = null; this.running = false; this.wait2 = null; this.err = 'Program interrupted'; } return; }
       if (this.rbox) { this.rbox = null; if (k === 'enter' || k === 'esc') return; }
@@ -236,7 +241,7 @@
       switch (this.vw) {
         case 'home': { const p = this.pg('home'); if (k === 'enter') return this.homeRun(p); if (k === 'clear') { if (p.ed.text) { p.ed.text = ''; p.ed.pos = 0; } else p.hist = []; return; } if (k === 'esc') { p.ed.text = ''; p.ed.pos = 0; p.sel = -1; return; } if (k === 'sto') { this.stoKey(p.ed, '▶', p); return; } if (k === 'xt') { this.ins(p.ed, 'X'); return; } return this.histKey(p, k); }
         case 'cas': { const p = this.pg('main'); if (k === 'enter' || k === 'approx') return this.casRun(p, k === 'approx'); if (k === 'clear') { if (p.ed.text) { p.ed.text = ''; p.ed.pos = 0; } else p.hist = []; return; } if (k === 'esc') { p.ed.text = ''; p.ed.pos = 0; p.sel = -1; return; } if (k === 'sto') { this.stoKey(p.ed, '→', p); return; } if (k === 'xt') { this.ins(p.ed, 'x'); return; } return this.histKey(p, k); }
-        case 'apps': { const n = APPS.length; if (k === 'left') this.asel = (this.asel + n - 1) % n; else if (k === 'right') this.asel = (this.asel + 1) % n; else if (k === 'up') this.asel = Math.max(0, this.asel - 3); else if (k === 'down') this.asel = Math.min(n - 1, this.asel + 3); else if (k === 'enter') this.startApp(APPS[this.asel][0]); else if (k === 'esc') this.vw = 'home'; return; }
+        case 'apps': { const n = APPS.length; if (k === 'left') this.asel = (this.asel + n - 1) % n; else if (k === 'right') this.asel = (this.asel + 1) % n; else if (k === 'up') this.asel = Math.max(0, this.asel - 4); else if (k === 'down') this.asel = Math.min(n - 1, this.asel + 4); else if (k === 'enter') this.startApp(APPS[this.asel][0]); else if (k === 'esc') this.vw = 'home'; return; }
         case 'prgm': return this.prgmKey(k);
         case 'editor': return this.edKey2(k);
         case 'app': return this.appKey(k);
@@ -256,11 +261,13 @@
     }
     startApp(id) {
       if (id === 'prgm') { this.vw = 'prgm'; return; }
+      if (id === 'par' || id === 'pol') { this.cvInit(id); this.app = id; this.vw = 'app'; this.sub = 'symb'; return; }
       this.app = id; this.vw = 'app'; this.sub = id === 'sheet' || id === 'stat' ? 'num' : id === 'geo' ? 'plot' : 'symb';
       this.scratch.cur = { fun: 2, stat: 3, sheet: 5, geo: 6, solve: 0 }[id];
     }
     openView(v) {
       if (this.vw !== 'app') this.vw = 'app';
+      if (this.app === 'par' || this.app === 'pol') { this.sub = v; if (v === 'plot' && !this.cvCurves().length) { this.sub = 'symb'; this.err = 'Nothing to plot: enter and check a curve'; } return; }
       if (this.app === 'sheet' || this.app === 'geo') { this.sub = this.app === 'sheet' ? 'num' : 'plot'; return; }
       if (this.app === 'solve') { this.sub = v === 'plot' ? 'plot' : 'symb'; if (v === 'plot') this.solvePlot(); return; }
       this.sub = v;
@@ -271,6 +278,7 @@
     solvePlot() { const s = this.nsv; this.nsVars(); if (!s.solveFor) { this.sub = 'symb'; this.err = 'Enter an equation first'; return; } const i = s.eq.text.indexOf('='); const gp = this.pg('graph'); this.solveFns = { L: s.eq.text.slice(0, i).trim(), R: s.eq.text.slice(i + 1).trim() }; }
     appKey(k) {
       const a = this.app, s = this.sub;
+      if (a === 'par' || a === 'pol') return this.cvKey(k);
       if (k === 'esc' && s !== 'symb' && !(a === 'fun' && s === 'plot' && (this.pg('graph').trace || this.pg('graph').prompt))) { if (a === 'sheet' || a === 'geo') { this.vw = 'apps'; return; } this.sub = a === 'stat' ? 'num' : 'symb'; return; }
       if (a === 'fun') {
         if (s === 'symb') { if (k === 'esc' && !this.gt.ed) { this.vw = 'apps'; return; } const g = this.gt; g.view = null; g.pane = 'ed'; if (k === 'xt') k = 'T:X'; return this.gtKey(k); }
@@ -333,7 +341,77 @@
       const pr = Object.fromEntries([...this.progs.values()].map((p) => [p.name + '(' + p.params.join(',') + ')', () => this.insHere(p.name + (p.params.length ? '(' : ''))]));
       this.popX = 4; this.popupTree(Object.assign({}, Object.keys(items).length ? { 'Home variables': items } : {}, Object.keys(pr).length ? { 'User programs': pr } : {}, { 'App: Function': { F1: () => this.insHere('F1(X)'), F2: () => this.insHere('F2(X)') } }));
     }
-    viewName() { if (this.vw === 'home') return 'Home'; if (this.vw === 'cas') return 'CAS'; if (this.vw === 'apps') return 'Application Library'; if (this.vw === 'prgm') return 'Program Catalog'; if (this.vw === 'editor') return 'Program ' + this.ed2.name; const a = APPS.find((x) => x[0] === this.app)[1]; return a + ' ' + { symb: 'Symbolic View', plot: 'Plot', num: 'Numeric View' }[this.sub]; }
+    cvInit(id) {
+      this.cv = this.cv || {};
+      if (this.cv[id]) return;
+      const deg = this.env.angle === 'deg', rng = id === 'par' ? (deg ? { tmin: 0, tmax: 360, tstep: 4 } : { tmin: 0, tmax: 2 * Math.PI, tstep: 0.05 }) : (deg ? { tmin: 0, tmax: 360, tstep: 2 } : { tmin: 0, tmax: 2 * Math.PI, tstep: 0.03 });
+      this.cv[id] = id === 'par' ? { id, v: 'T', rows: ['X1', 'Y1', 'X2', 'Y2', 'X3', 'Y3'], src: { X1: '3*SIN(2*T)', Y1: '2*COS(3*T)' }, off: {}, sel: 0, ed: null, rng, win: { xmin: -5, xmax: 5, ymin: -3.5, ymax: 3.5 }, trace: null, top: 0 }
+        : { id, v: 'θ', rows: ['R1', 'R2', 'R3', 'R4'], src: { R1: '2*COS(3*θ)' }, off: {}, sel: 0, ed: null, rng, win: { xmin: -4, xmax: 4, ymin: -2.8, ymax: 2.8 }, trace: null, top: 0 };
+    }
+    cvEval(src, t) { const sv = this.env.angle; return this.env.ev(parseN(src), new Map([['t', t], ['θ', t]])); }
+    cvCurves() {
+      const A = this.cv[this.app], out = [], deg = () => this.env.angle === 'deg';
+      if (A.id === 'par') for (const k of [1, 2, 3]) { const x = A.src['X' + k], y = A.src['Y' + k]; if (x && y && !A.off['X' + k] && !A.off['Y' + k]) out.push({ n: k, at: (t) => [this.cvEval(x, t), this.cvEval(y, t)] }); }
+      else for (const k of [1, 2, 3, 4]) { const r = A.src['R' + k]; if (r && !A.off['R' + k]) out.push({ n: k, at: (t) => { const rr = this.cvEval(r, t), a = deg() ? t * Math.PI / 180 : t; return [rr * Math.cos(a), rr * Math.sin(a)]; } }); }
+      return out;
+    }
+    cvZoom(z) { const A = this.cv[this.app], w = A.win, cx = (w.xmin + w.xmax) / 2, cy = (w.ymin + w.ymax) / 2; A.win = { xmin: cx - (cx - w.xmin) * z, xmax: cx + (w.xmax - cx) * z, ymin: cy - (cy - w.ymin) * z, ymax: cy + (w.ymax - cy) * z }; }
+    cvRange() { const A = this.cv[this.app], nm = A.id === 'par' ? 'T' : 'θ', set = (key, lab) => () => { const t = fmtN(A.rng[key]); this.cvPrompt = { label: lab + '=', ed: { text: t, pos: t.length, fresh: true }, set: (v) => { if (key === 'tstep' && v <= 0) throw new NErr('Step must be > 0'); A.rng[key] = v; } }; }; this.popX = 160; this.popupTree({ [nm + ' min']: set('tmin', nm + 'min'), [nm + ' max']: set('tmax', nm + 'max'), [nm + ' step']: set('tstep', nm + 'step'), 'Default window': () => { A.win = A.id === 'par' ? { xmin: -5, xmax: 5, ymin: -3.5, ymax: 3.5 } : { xmin: -4, xmax: 4, ymin: -2.8, ymax: 2.8 }; } }); }
+    cvKey(k) {
+      const A = this.cv[this.app], s = this.sub;
+      if (this.cvPrompt) { const P2 = this.cvPrompt; if (k === 'enter') { P2.set(this.pplEval(P2.ed.text || '0', new Map())); this.cvPrompt = null; return; } if (k === 'esc') { this.cvPrompt = null; return; } if (P2.ed.fresh && this.keyText(k) !== null) { P2.ed.text = ''; P2.ed.pos = 0; } P2.ed.fresh = false; this.edKey(P2.ed, k); return; }
+      if (k === 'xt') k = 'T:' + A.v;
+      if (s === 'symb') {
+        if (A.ed) { if (k === 'enter' || k === 'up' || k === 'down') { const t = A.ed.text.trim(); if (t) this.cvEval(t, 1); A.src[A.rows[A.sel]] = t; A.ed = null; A.sel = k === 'up' ? Math.max(0, A.sel - 1) : Math.min(A.rows.length - 1, A.sel + 1); return; } if (k === 'esc') { A.ed = null; return; } this.edKey(A.ed, k); return; }
+        if (k === 'up') A.sel = Math.max(0, A.sel - 1); else if (k === 'down') A.sel = Math.min(A.rows.length - 1, A.sel + 1);
+        else if (k === 'enter') { const t = A.src[A.rows[A.sel]] || ''; A.ed = { text: t, pos: t.length }; }
+        else if (k === 'del') A.src[A.rows[A.sel]] = '';
+        else if (k === 'esc') this.vw = 'apps';
+        else { const t = this.keyText(k); if (t !== null) { A.ed = { text: '', pos: 0 }; this.edKey(A.ed, k); } }
+        return;
+      }
+      if (s === 'plot') {
+        const C = this.cvCurves(), w = A.win;
+        if (A.trace && (k === 'left' || k === 'right')) { A.trace.t = Math.max(A.rng.tmin, Math.min(A.rng.tmax, A.trace.t + (k === 'left' ? -1 : 1) * A.rng.tstep)); return; }
+        if (A.trace && (k === 'up' || k === 'down')) { A.trace.ci = (A.trace.ci + 1) % Math.max(1, C.length); return; }
+        if (['left', 'right', 'up', 'down'].includes(k)) { const dx = (w.xmax - w.xmin) / 8, dy = (w.ymax - w.ymin) / 8, m = { left: [-dx, 0], right: [dx, 0], up: [0, dy], down: [0, -dy] }[k]; A.win = { xmin: w.xmin + m[0], xmax: w.xmax + m[0], ymin: w.ymin + m[1], ymax: w.ymax + m[1] }; return; }
+        if (k === '+' || k === 'T:+') return this.cvZoom(0.5); if (k === '-' || k === 'T:-') return this.cvZoom(2);
+        if (k === 'esc') { if (A.trace) A.trace = null; else this.sub = 'symb'; }
+        return;
+      }
+      if (s === 'num') { if (k === 'down') A.top++; else if (k === 'up') A.top = Math.max(0, A.top - 1); else if (k === 'esc') this.sub = 'symb'; }
+    }
+    cvDraw() {
+      const A = this.cv[this.app], s = this.sub, cols = [[40, 90, 220], [210, 50, 60], [30, 150, 70], [170, 80, 200]];
+      if (s === 'symb') {
+        A.rows.forEach((r, i) => {
+          const y = this.top + 2 + i * 20, sel = i === A.sel, f = A.src[r], col = cols[(+r.slice(1) - 1) % 4];
+          if (sel) this.rect(0, y, this.W, 20, C.sel);
+          this.rect(6, y + 4, 12, 12, C.ink); this.rect(7, y + 5, 10, 10, [255, 255, 255]); if (f && !A.off[r]) this.textAt(6, y + 1, '✓', [40, 100, 200]);
+          this.sText(24, y + 7, r + '(' + A.v + ')=', col);
+          if (sel && A.ed) this.drawEd(A.ed, 72, y + 2, this.W - 76); else if (f) this.textAt(72, y + 2, f.slice(0, 20), A.off[r] ? C.dim : C.ink);
+          this.zone(0, y, 22, 20, () => { A.sel = i; A.off[r] = !A.off[r]; }); this.zone(22, y, this.W - 22, 20, () => { if (A.sel === i && !A.ed) this.cvKey('enter'); A.sel = i; });
+        });
+      } else if (s === 'plot') {
+        const w = A.win, y0 = this.top, Hh = this.H - this.top, X = (x) => (x - w.xmin) / (w.xmax - w.xmin) * (this.W - 1), Y = (y) => y0 + Hh - 1 - (y - w.ymin) / (w.ymax - w.ymin) * (Hh - 1);
+        const ax = Math.round(X(0)), ay = Math.round(Y(0)); if (ay >= y0 && ay < y0 + Hh) this.rect(0, ay, this.W, 1, [120, 120, 130]); if (ax >= 0 && ax < this.W) this.rect(ax, y0, 1, Hh, [120, 120, 130]);
+        const n = Math.min(6000, Math.ceil((A.rng.tmax - A.rng.tmin) / A.rng.tstep));
+        this.cvCurves().forEach((c) => { const col = cols[(c.n - 1) % 4]; let prev = null; for (let i = 0; i <= n; i++) { const t = Math.min(A.rng.tmax, A.rng.tmin + i * A.rng.tstep); let p; try { p = c.at(t); } catch (e) { p = null; } if (!p || !isFinite(p[0]) || !isFinite(p[1])) { prev = null; continue; } const q = [X(p[0]), Y(p[1])]; if (prev) { const m = Math.ceil(Math.max(Math.abs(q[0] - prev[0]), Math.abs(q[1] - prev[1]), 1)); if (m < 400) for (let j = 0; j <= m; j++) { const xx = Math.round(prev[0] + (q[0] - prev[0]) * j / m), yy = Math.round(prev[1] + (q[1] - prev[1]) * j / m); if (yy >= y0 && yy < y0 + Hh) { this.px(xx, yy, col); this.px(xx + 1, yy, col); } } } prev = q; } });
+        const C2 = this.cvCurves();
+        if (A.trace && C2.length) { const c = C2[A.trace.ci % C2.length]; let p = [NaN, NaN]; try { p = c.at(A.trace.t); } catch (e) { /* */ } const px = Math.round(X(p[0])), py = Math.round(Y(p[1])); for (let d = -5; d <= 5; d++) { this.px(px + d, py, [0, 0, 0]); if (py + d >= y0) this.px(px, py + d, [0, 0, 0]); } this.rect(0, this.H - 13, this.W, 13, [255, 255, 255]); this.sText(4, this.H - 10, (A.v + ':' + fmtN(A.trace.t, 5) + '  X:' + fmtN(p[0], 5) + '  Y:' + fmtN(p[1], 5)).slice(0, 52), C.ink); }
+      } else {
+        const C2 = this.cvCurves(), heads = [A.v].concat(A.id === 'par' ? (C2[0] ? ['X' + C2[0].n, 'Y' + C2[0].n] : []) : C2.slice(0, 2).map((c) => 'R' + c.n)), cw = Math.floor(this.W / heads.length);
+        this.rect(0, this.top, this.W, 18, [228, 233, 243]); heads.forEach((h, j) => this.textAt(j * cw + 4, this.top + 2, h, C.ink));
+        for (let r = 0; r < Math.floor((this.H - this.top - 20) / 18); r++) {
+          const t = A.rng.tmin + (A.top + r) * A.rng.tstep, vals = [t];
+          if (A.id === 'par' && C2[0]) { let p = [NaN, NaN]; try { p = C2[0].at(t); } catch (e) { /* */ } vals.push(p[0], p[1]); }
+          if (A.id === 'pol') C2.slice(0, 2).forEach((c) => { let v = NaN; try { v = this.cvEval(A.src['R' + c.n], t); } catch (e) { /* */ } vals.push(v); });
+          vals.forEach((v, j) => { const s2 = isFinite(v) ? fmtN(+v.toPrecision(7), 7) : '—'; this.textAt(j * cw + cw - 4 - Math.min(s2.length, Math.floor(cw / 12)) * 12, this.top + 20 + r * 18, s2.slice(0, Math.floor(cw / 12)), C.ink); });
+        }
+      }
+      if (this.cvPrompt) { const y = this.H - 24; this.rect(0, y, this.W, 24, [245, 247, 250]); this.drawEd(this.cvPrompt.ed, 4, y + 4, this.W - 8, this.cvPrompt.label); }
+    }
+    viewName() { if (this.vw === 'home') return 'Home'; if (this.vw === 'cas') return 'CAS'; if (this.vw === 'apps') return 'Application Library'; if (this.vw === 'prgm') return 'Program Catalog'; if (this.vw === 'editor') return 'Program ' + this.ed2.name; const a = APPS.find((x) => x[0] === this.app)[1]; return a + ' ' + ({ symb: 'Symbolic View', plot: 'Plot', num: 'Numeric View', numPrompt: 'Numeric View' }[this.sub] || ''); }
     helpLines() { return { home: [['Enter', 'numeric answers'], ['▶', 'Sto▶ stores: 5▶A'], ['Run', 'HYPOT(3,4) runs a program']], cas: [['solve', 'solve(x^2=4,x) → {-2,2}'], ['diff', 'diff(sin(x),x)'], ['int', 'int(x^2,x,0,3)']], editor: [['Check', 'finds syntax errors'], ['Tmplt', 'inserts IF/FOR/WHILE…'], ['Esc', 'saves and closes']] }[this.vw] || [['Symb', 'definitions'], ['Plot', 'graph, Menu: Zoom/Trace/Fcn'], ['Num', 'table / data']]; }
     /* ---------- soft-menu buttons ---------- */
     soft() {
@@ -357,6 +435,7 @@
             }
             return [['Zoom +', () => { this.gt.step /= 2; }], ['Zoom −', () => { this.gt.step *= 2; }], ['Start', () => { this.work(() => { this.gt.prompt = { fresh: true, label: 'Start=', ed: { text: String(this.gt.start), pos: String(this.gt.start).length }, set: (v) => { this.gt.start = v; this.gt.top = 0; } }; }); this.sub = 'numPrompt'; }], ['Step', () => { this.gt.prompt = { fresh: true, label: 'Step=', ed: { text: String(this.gt.step), pos: String(this.gt.step).length }, set: (v) => { if (v) this.gt.step = v; } }; this.sub = 'numPrompt'; }], ['Symb', () => this.openView('symb')], ['Plot', () => this.openView('plot')]];
           }
+          if (this.app === 'par' || this.app === 'pol') { const A = this.cv[this.app], s2 = this.sub; if (s2 === 'symb') return [['Edit', () => this.cvKey('enter')], ['✓', () => { A.off[A.rows[A.sel]] = !A.off[A.rows[A.sel]]; }], [A.v, () => { if (!A.ed) this.cvKey('enter'); this.ins(A.ed, A.v); }], ['Range', () => this.cvRange()], ['Plot', () => this.openView('plot')], ['Num', () => this.openView('num')]]; if (s2 === 'plot') return [['Zoom +', () => this.cvZoom(0.5)], ['Zoom −', () => this.cvZoom(2)], ['Trace', () => { A.trace = A.trace ? null : { ci: 0, t: A.rng.tmin }; }, !!A.trace], ['Range', () => this.cvRange()], ['Symb', () => this.openView('symb')], ['Num', () => this.openView('num')]]; return [['', null], ['', null], ['', null], ['Range', () => this.cvRange()], ['Symb', () => this.openView('symb')], ['Plot', () => this.openView('plot')]]; }
           if (this.app === 'solve') return [['Solve', () => this.nsSolve()], ['Next var', () => { const s = this.nsv; this.nsVars(); if (s.order.length) { const i = s.order.indexOf(s.solveFor); s.solveFor = s.order[(i + 1) % s.order.length]; } }], ['', null], ['', null], ['', null], ['Apps', () => { this.vw = 'apps'; }]];
           if (this.app === 'stat') {
             if (this.sub === 'num') return [['Edit', () => this.lsKey(this.pg('stat'), 'enter')], ['Stats', () => { const st = this.pg('stat'); st.c = 0; this.twoVar(); }], ['1-Var', () => this.oneVar()], ['Fit', () => this.regress(this.fit)], ['Symb', () => this.openView('symb')], ['Plot', () => this.openView('plot')]];
@@ -390,6 +469,7 @@
       this.drawSoft();
       if (this.showTerm && this.vw !== 'editor') this.drawTerm();
       if (this.msgbox !== null && this.msgbox !== undefined && this.job2) this.drawMsgbox();
+      if (this.job2 && this.wait2 && this.wait2.input) { const w = this.wait2, x = 20, y = 70, wd = this.W - 40; if (!w.ed) w.ed = { text: w.input.def, pos: w.input.def.length, fresh: true }; this.rect(x - 2, y - 2, wd + 4, 78, [60, 70, 90]); this.rect(x, y, wd, 74, [252, 252, 255]); this.rect(x, y, wd, 16, C.title); this.sText(x + 6, y + 5, w.input.title.slice(0, 44), C.titleInk); this.view(y, y + 74, () => this.drawEd(w.ed, x + 8, y + 26, wd - 16, w.input.label)); this.btn(x + wd - 60, y + 52, 52, 18, 'OK', true, () => this.key('enter')); this.btn(x + wd - 120, y + 52, 52, 18, 'Cancel', false, () => this.key('esc')); }
       if (this.rbox) this.drawRbox(H - SB);
       if (this.pop) this.view(TB, H - SB, () => this.drawPopup());
       if (this.err) { this.zone(0, 0, W, H, () => { this.err = null; }); this.view(0, H, () => this.nbox(['Error', this.err.slice(0, 38), this.err.slice(38, 76), 'OK'])); }
@@ -426,8 +506,8 @@
     drawApps() {
       this.rect(0, this.top, this.W, this.H - this.top, [236, 240, 248]);
       APPS.forEach(([id, name, col], i) => {
-        const x = 10 + (i % 3) * 102, y = this.top + 8 + Math.floor(i / 3) * 96, sel = i === this.asel;
-        if (sel) this.rect(x - 3, y - 3, 98, 90, [255, 206, 70]);
+        const x = -4 + (i % 4) * 78, y = this.top + 6 + Math.floor(i / 4) * 96, sel = i === this.asel;
+        if (sel) this.rect(x + 11, y - 3, 70, 90, [255, 206, 70]);
         this.rect(x + 14, y, 64, 58, col);
         const Wc = [255, 255, 255];
         if (id === 'fun') { for (let t = -24; t <= 24; t++) this.rect(x + 46 + t, y + 30 - Math.round(16 * Math.sin(t / 8)), 2, 2, Wc); }
@@ -436,8 +516,10 @@
         if (id === 'sheet') { for (let r = 0; r < 4; r++) this.rect(x + 20, y + 10 + r * 12, 52, 1, Wc); for (let c = 0; c < 4; c++) this.rect(x + 20 + c * 17, y + 10, 1, 36, Wc); }
         if (id === 'geo') { this.line(x + 24, y + 48, x + 46, y + 10, Wc, 2); this.line(x + 46, y + 10, x + 68, y + 48, Wc, 2); this.line(x + 24, y + 48, x + 68, y + 48, Wc, 2); }
         if (id === 'prgm') this.textAt(x + 22, y + 20, '{;}', Wc);
-        this.sText(x + 46 - name.length * 3, y + 64, name, C.ink);
-        this.zone(x - 3, y - 3, 98, 90, () => { if (this.asel === i) this.startApp(id); this.asel = i; });
+        if (id === 'par') { for (let a = 0; a < 120; a++) { const t = a / 120 * 6.283; this.rect(x + 46 + 22 * Math.sin(2 * t), y + 29 + 18 * Math.cos(3 * t), 2, 2, Wc); } }
+        if (id === 'pol') { for (let a = 0; a < 160; a++) { const t = a / 160 * 6.283, r = 22 * Math.cos(3 * t); this.rect(x + 46 + r * Math.cos(t), y + 29 + r * Math.sin(t), 2, 2, Wc); } }
+        const nm = name.split(' ')[0]; this.sText(x + 46 - nm.length * 3, y + 64, nm, C.ink);
+        this.zone(x + 11, y - 3, 70, 90, () => { if (this.asel === i) this.startApp(id); this.asel = i; });
       });
     }
     drawPrgm() {
@@ -482,6 +564,7 @@
       }
       if (a === 'fun' && s === 'plot') { this.drawGraphN(gp); this.zone(0, this.top, this.W, this.H - this.top, (x) => { if (gp.trace) this.work(() => { const sv = this.win; this.win = gp.win; gp.trace.x = this.fromPxX(x); this.win = sv; }); }); return; }
       if (a === 'fun' && (s === 'num' || s === 'numPrompt')) { this.drawTable(this.top, this.H); if (this.gt.prompt) { const y = this.H - 24; this.rect(0, y, this.W, 24, [245, 247, 250]); this.drawEd(this.gt.prompt.ed, 4, y + 4, this.W - 8, this.gt.prompt.label); } return; }
+      if (a === 'par' || a === 'pol') return this.cvDraw();
       if (a === 'solve') { this.drawNS(); return; }
       if (a === 'stat' && s === 'num') return this.drawLs(this.pg('stat'));
       if (a === 'stat' && s === 'symb') { this.textAt(10, this.top + 10, 'S1: C1  C2', C.ink); this.textAt(10, this.top + 34, 'Fit: ' + this.fit, [40, 100, 200]); this.sText(10, this.top + 60, 'EXE or Fit changes the fit type', C.dim); this.zone(0, this.top + 30, this.W, 22, () => this.fitMenu()); return; }

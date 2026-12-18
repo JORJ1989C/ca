@@ -401,11 +401,12 @@
   ];
   D.h39 = { name: 'H-39', cls: 'Graphing calculator with apps', standsFor: 'hp-39gii', skin: 'h39', screen: 'pixel', pw: 256, ph: 128, shift: true, cols: 30, make: () => new HP39({ model: '39gii' }), keys: kHP, annList: [],
     does: ['HOME: calculations with history, Ans, STO▸ to A–Z, degrees by default (SHIFT SYMB for modes); MATH opens list functions; F1–F5 hold math, probability, numeric, hyperbolic and calculus menus',
-      'APPS opens the Application Library: Function, Solve, Statistics 1Var, Statistics 2Var, Sequence, Finance, Linear Solver and Triangle Solver. In every app SYMB, PLOT and NUM switch views; SHIFT PLOT is Plot Setup, SHIFT NUM is Numeric Setup; VIEWS lists them',
+      'APPS opens the Application Library: Function, Solve, Statistics 1Var, Statistics 2Var, Sequence, Finance, Linear Solver, Triangle Solver, Parametric, Polar and Inference. In every app SYMB, PLOT and NUM switch views; SHIFT PLOT is Plot Setup, SHIFT NUM is Numeric Setup; VIEWS lists them',
       'Function: F1(X)–F0(X) in Symbolic view; Plot with zoom, trace and FCN (root, extremum, y-intercept, intersection, Y-CAL, X-CAL, signed area); Numeric table',
       'Statistics 2Var: C1/C2 data in Numeric view, F2 STATS, SYMB picks the fit (linear, quadratic, cubic, log, exponential, power), PLOT shows the scatter and the fit. Statistics 1Var: F2 STATS for mean, quartiles and more',
       'Solve: type an equation with = (SHIFT ,), NUM sets the other variables, F6 solves. Sequence: U(n) explicit or recursive with a table. Finance: time value of money. Linear Solver: 2–6 unknowns',
-      'Triangle Solver: enter any three of a, b, c, A, B, C (at least one side), F1 SOLVE draws the triangle and shows its area; ambiguous SSA cases are flagged']
+      'Triangle Solver: enter any three of a, b, c, A, B, C (at least one side), F1 SOLVE draws the triangle and shows its area; ambiguous SSA cases are flagged',
+      'Parametric: X1(T)/Y1(T)…X3/Y3 and Polar: R1(θ)…R4 with CHK, Plot (zoom, trace along T/θ), Numeric table and Plot Setup (T/θ range and step, window). Inference: Z/T intervals and tests for a mean, a proportion and two means (Welch), with P-values and a shaded distribution plot']
   };
   /* ---------- TI-Nspire CX II-style ---------- */
   const kNs = [
@@ -499,6 +500,7 @@
     'Main (CAS): factor, expand, simplify, rFactor, combine, solve → {x=-2,x=2}, diff, ∫, lim, Σ, Π, taylor, re/im/conjg/arg, det/inv/trn, list functions; Interactive applies a command to the line you typed. The CAS downloads on first use',
     'Graph&Table: y-editor with check boxes above, graph or table below; Zoom, Trace, G-Solve (Root, Max, Min, Intersect, ∫dx, dy/dx), View Window, table start/step',
     'Statistics: list1–list6, One-/Two-Variable, Linear/Quadratic/Cubic/Exponential/Logarithmic/Power Reg (copy the equation to Graph&Table), StatGraph scatter/histogram/MedBox/dot. Also Spreadsheet, Geometry, eActivity, NumSolve (solve for any variable) and Setup',
+    'Program: ClassPad-style programs with parameters (Local, If/Then/Else/IfEnd, For 1⇒k To n Step/Next, While/WhileEnd, Do/LpWhile, Break, Return, Print, Message, ⇒ assignment, : to join lines); Run asks for the parameters and shows the output; call them in Main too (sumsq(10)). Saved in this browser',
     'Stands in for the fx-CP400 ClassPad II and the ClassPad 330 PLUS (whose 160×240 screen was monochrome)'] };
   /* ---------- HP 50g / 48gII-style RPL ---------- */
   const kRPL = [
@@ -517,6 +519,7 @@
     'RPL stack machine: type objects and press ENTER, or press a command key. Exact integers of any size (30 ! → all 33 digits), exact fractions (1 3 / → \'1/3\'), reals, complex (1,2), strings, \'algebraics\', lists { }, vectors and matrices [ ], programs « », tagged objects and directories',
     'Programs: IF THEN ELSE END, CASE, START/FOR … NEXT/STEP, DO UNTIL, WHILE REPEAT, IFERR, local variables → a b « … », recursion; INPUT, PROMPT, HALT/CONT, DISP, WAIT, MSGBOX. Long programs keep running in the background; ON interrupts',
     'Menus: VAR (press = run/recall, ↰ = store, ↱ = recall), MTH, PRG, CAS (EXPAND, FACTOR, DERIV, RISCH, ∫, lim, TAYLR, Σ, SOLVE, SUBST, PROOT), TOOL; NXT/PREV pages; ALPHA gives a letter menu. ▲ = interactive stack (ECHO VIEW PICK ROLL ROLLD →LIST), ▼ = edit level 1, ► = SWAP, ⇐ = DROP, ENTER = DUP, ↰EVAL… UNDO',
+    'Binary integers #FFh with HEX/DEC/OCT/BIN, STWS word size, AND/OR/XOR/NOT, SL/SR/ASR/RL/RR. Units: 5_m, 9.8_m/s^2, 6_ft 1_m CONVERT, temperatures, UBASE, UVAL (MTH UNITS menu has common units)',
     'PLOT draws the expression on the stack (or EQ) with ZOOM, TRACE, (X,Y) and FCN: ROOT, EXTR, SLOPE, AREA, F(X); APPS → Numeric solver turns EQ\'s variables into keys (number + key stores, ↰ key solves). MODE: angle, STD/FIX/SCI/ENG, exact/approx, font size',
     w];
   D.hp50 = { name: 'RPL-50', cls: 'RPL graphing calculator', standsFor: 'hp-50g', skin: 'hp50', screen: 'pixel', pw: 262, ph: 160, mono: true, shift: true, cols: 30, make: () => new RPL({ w: 262, h: 160, model: '50g' }), keys: kRPL, annList: [], does: doesRPL('131×80 screen drawn at double resolution; the CAS downloads on first symbolic command') };
@@ -536,8 +539,8 @@
   ];
   D.prime = { name: 'P-1', cls: 'Colour touchscreen CAS calculator', standsFor: 'hp-prime', skin: 'prime', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 30, make: () => new HPPrime(), keys: kPrime, annList: [], does: [
     'HOME view (numbers: 5▶A, Ans) and CAS view (solve(x^2=4,x) → {-2,2}, factor, diff, int, limit, simplify), each with its own history; tap a line to select it, Copy pastes it back. Tap the title bar to switch Rad/Deg. Touch the soft buttons along the bottom',
-    'Apps library: Function (Symb: F1…F0 with check boxes; Plot: Zoom, Trace, Go To, Fcn → Root, Intersection, Slope, Signed area, Extremum; Num: table with start/step), Solve, Statistics 2Var (C1/C2 data, Stats, fits, plot), Spreadsheet, Geometry. Symb / Plot / Num keys switch views',
-    'Programs (Prgm): HP PPL editor with keyword colours, Check (shows the line of any error), templates, Run. EXPORT name(args) BEGIN … END; LOCAL, := and ▶, IF THEN ELSE END, CASE … DEFAULT, FOR FROM TO/DOWNTO STEP DO, WHILE DO, REPEAT UNTIL, BREAK, RETURN, PRINT (terminal), MSGBOX, WAIT, AND/OR/NOT/MOD. Programs run from HOME or inside expressions; Esc stops one. Saved in this browser',
+    'Apps library: Parametric (X1(T),Y1(T)…) and Polar (R1(θ)…) with trace and range; Function (Symb: F1…F0 with check boxes; Plot: Zoom, Trace, Go To, Fcn → Root, Intersection, Slope, Signed area, Extremum; Num: table with start/step), Solve, Statistics 2Var (C1/C2 data, Stats, fits, plot), Spreadsheet, Geometry. Symb / Plot / Num keys switch views',
+    'Programs (Prgm): HP PPL editor with keyword colours, Check (shows the line of any error), templates, Run. EXPORT name(args) BEGIN … END; LOCAL, := and ▶, IF THEN ELSE END, CASE … DEFAULT, FOR FROM TO/DOWNTO STEP DO, WHILE DO, REPEAT UNTIL, BREAK, RETURN, PRINT (terminal), MSGBOX, WAIT, INPUT(var,"title","label") dialog, AND/OR/NOT/MOD. Programs run from HOME or inside expressions; Esc stops one. Saved in this browser',
     'Toolbox (Math, CAS, App, User, Catalog) and Vars menus insert commands, variables and your programs. The CAS downloads on first use'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

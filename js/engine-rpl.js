@@ -121,11 +121,12 @@
 
   /* ================= the calculator ================= */
   const MENUS = {
-    MTH: ['VECTR', 'MATRX', 'LIST', 'HYP', 'REAL', 'BASE', 'PROB', 'CMPLX', 'CONST', 'STAT'],
+    MTH: ['VECTR', 'MATRX', 'LIST', 'HYP', 'REAL', 'BASE', 'PROB', 'CMPLX', 'CONST', 'STAT', 'UNITS'],
     VECTR: ['ABS', 'DOT', 'CROSS', 'V→', '→V2', '→V3'], MATRX: ['→ARRY', 'ARRY→', 'DET', 'INV', 'TRN', 'IDN', 'CON', 'TRACE', 'RREF', 'SIZE', 'GET', 'PUT'],
     LIST: ['ΣLIST', 'ΠLIST', 'ΔLIST', 'SORT', 'REVLIST', 'ADD', 'HEAD', 'TAIL', 'SIZE', 'POS', 'SEQ', 'DOLIST', 'DOSUBS', 'STREAM', 'MAP'],
     HYP: ['SINH', 'COSH', 'TANH', 'ASINH', 'ACOSH', 'ATANH'], REAL: ['%', '%CH', '%T', 'MIN', 'MAX', 'MOD', 'ABS', 'SIGN', 'IP', 'FP', 'FLOOR', 'CEIL', 'RND', 'D→R', 'R→D'],
-    BASE: ['R→B', 'B→R', 'GCD', 'LCM', 'ISPRIME?', 'IDIV2'], PROB: ['COMB', 'PERM', '!', 'RAND', 'RDZ'], CMPLX: ['RE', 'IM', 'C→R', 'R→C', 'ABS', 'ARG', 'CONJ', 'SIGN'], CONST: ['π', 'e', 'i'],
+    BASE: ['HEX', 'DEC', 'OCT', 'BIN', 'STWS', 'RCWS', 'R→B', 'B→R', 'SL', 'SR', 'ASR', 'RL', 'RR', 'AND', 'OR', 'XOR', 'NOT'],
+    UNITS: ['CONVERT', 'UBASE', 'UVAL', '→UNIT', '1_m', '1_ft', '1_in', '1_km', '1_mi', '1_kg', '1_lb', '1_s', '1_h', '1_N', '1_J', '1_W', '1_Pa', '1_atm', '1_L', '1_gal', '1_°C', '1_°F', '1_K', '1_mph'], PROB: ['COMB', 'PERM', '!', 'RAND', 'RDZ'], CMPLX: ['RE', 'IM', 'C→R', 'R→C', 'ABS', 'ARG', 'CONJ', 'SIGN'], CONST: ['π', 'e', 'i'],
     STAT: ['MEAN', 'SDEV', 'VAR', 'MEDIAN', 'ΣLIST', 'SIZE'],
     PRG: ['STACK', 'MEM', 'BRCH', 'TEST', 'OBJ', 'LIST', 'CHARS', 'IN', 'OUT', 'RUN'],
     STACK: ['DUP', 'SWAP', 'DROP', 'OVER', 'ROT', 'UNROT', 'ROLL', 'ROLLD', 'PICK', 'PICK3', 'DEPTH', 'DUP2', 'DUPN', 'DROP2', 'DROPN', 'NIP', 'NDUPN', 'CLEAR'],
@@ -142,13 +143,45 @@
   const SUBMENU = new Set(Object.keys(MENUS));
   const BACK = {}; for (const [k, items] of Object.entries(MENUS)) for (const it of items) if (SUBMENU.has(it)) BACK[it] = k;
 
+  /* ---------- units ---------- */
+  // dims: [m, kg, s, A, K, mol, cd]
+  const U = {};
+  const du = (names, f, d) => names.split(' ').forEach((n) => { U[n] = { f, d }; });
+  du('m', 1, [1, 0, 0, 0, 0, 0, 0]); du('cm', 0.01, [1, 0, 0, 0, 0, 0, 0]); du('mm', 0.001, [1, 0, 0, 0, 0, 0, 0]); du('km', 1000, [1, 0, 0, 0, 0, 0, 0]); du('μm', 1e-6, [1, 0, 0, 0, 0, 0, 0]); du('nm', 1e-9, [1, 0, 0, 0, 0, 0, 0]);
+  du('in', 0.0254, [1, 0, 0, 0, 0, 0, 0]); du('ft', 0.3048, [1, 0, 0, 0, 0, 0, 0]); du('yd', 0.9144, [1, 0, 0, 0, 0, 0, 0]); du('mi', 1609.344, [1, 0, 0, 0, 0, 0, 0]); du('nmi', 1852, [1, 0, 0, 0, 0, 0, 0]); du('au', 149597870700, [1, 0, 0, 0, 0, 0, 0]); du('lyr', 9.4607304725808e15, [1, 0, 0, 0, 0, 0, 0]);
+  du('kg', 1, [0, 1, 0, 0, 0, 0, 0]); du('g', 0.001, [0, 1, 0, 0, 0, 0, 0]); du('mg', 1e-6, [0, 1, 0, 0, 0, 0, 0]); du('t', 1000, [0, 1, 0, 0, 0, 0, 0]); du('lb', 0.45359237, [0, 1, 0, 0, 0, 0, 0]); du('oz', 0.028349523125, [0, 1, 0, 0, 0, 0, 0]);
+  du('s', 1, [0, 0, 1, 0, 0, 0, 0]); du('ms', 0.001, [0, 0, 1, 0, 0, 0, 0]); du('min', 60, [0, 0, 1, 0, 0, 0, 0]); du('h', 3600, [0, 0, 1, 0, 0, 0, 0]); du('d', 86400, [0, 0, 1, 0, 0, 0, 0]); du('yr', 31556925.9747, [0, 0, 1, 0, 0, 0, 0]);
+  du('Hz', 1, [0, 0, -1, 0, 0, 0, 0]); du('N', 1, [1, 1, -2, 0, 0, 0, 0]); du('lbf', 4.4482216152605, [1, 1, -2, 0, 0, 0, 0]); du('dyn', 1e-5, [1, 1, -2, 0, 0, 0, 0]);
+  du('J', 1, [2, 1, -2, 0, 0, 0, 0]); du('kJ', 1000, [2, 1, -2, 0, 0, 0, 0]); du('cal', 4.1868, [2, 1, -2, 0, 0, 0, 0]); du('kcal', 4186.8, [2, 1, -2, 0, 0, 0, 0]); du('Btu', 1055.05585262, [2, 1, -2, 0, 0, 0, 0]); du('eV', 1.602176634e-19, [2, 1, -2, 0, 0, 0, 0]); du('Wh', 3600, [2, 1, -2, 0, 0, 0, 0]); du('kWh', 3.6e6, [2, 1, -2, 0, 0, 0, 0]);
+  du('W', 1, [2, 1, -3, 0, 0, 0, 0]); du('kW', 1000, [2, 1, -3, 0, 0, 0, 0]); du('hp', 745.699871582, [2, 1, -3, 0, 0, 0, 0]);
+  du('Pa', 1, [-1, 1, -2, 0, 0, 0, 0]); du('kPa', 1000, [-1, 1, -2, 0, 0, 0, 0]); du('bar', 1e5, [-1, 1, -2, 0, 0, 0, 0]); du('atm', 101325, [-1, 1, -2, 0, 0, 0, 0]); du('psi', 6894.75729317, [-1, 1, -2, 0, 0, 0, 0]); du('mmHg', 133.322387415, [-1, 1, -2, 0, 0, 0, 0]);
+  du('l L', 0.001, [3, 0, 0, 0, 0, 0, 0]); du('ml mL', 1e-6, [3, 0, 0, 0, 0, 0, 0]); du('gal', 0.003785411784, [3, 0, 0, 0, 0, 0, 0]); du('qt', 0.000946352946, [3, 0, 0, 0, 0, 0, 0]); du('cup', 0.0002365882365, [3, 0, 0, 0, 0, 0, 0]);
+  du('A', 1, [0, 0, 0, 1, 0, 0, 0]); du('mA', 0.001, [0, 0, 0, 1, 0, 0, 0]); du('C', 1, [0, 0, 1, 1, 0, 0, 0]); du('V', 1, [2, 1, -3, -1, 0, 0, 0]); du('Ω ohm', 1, [2, 1, -3, -2, 0, 0, 0]); du('F', 1, [-2, -1, 4, 2, 0, 0, 0]); du('H', 1, [2, 1, -2, -2, 0, 0, 0]); du('T', 1, [0, 1, -2, -1, 0, 0, 0]);
+  du('K', 1, [0, 0, 0, 0, 1, 0, 0]); du('°C degC', 1, [0, 0, 0, 0, 1, 0, 0]); du('°F degF', 5 / 9, [0, 0, 0, 0, 1, 0, 0]); du('°R degR', 5 / 9, [0, 0, 0, 0, 1, 0, 0]);
+  du('mol', 1, [0, 0, 0, 0, 0, 1, 0]); du('cd', 1, [0, 0, 0, 0, 0, 0, 1]); du('mph', 0.44704, [1, 0, -1, 0, 0, 0, 0]); du('kph', 1 / 3.6, [1, 0, -1, 0, 0, 0, 0]); du('knot', 1852 / 3600, [1, 0, -1, 0, 0, 0, 0]); du('c', 299792458, [1, 0, -1, 0, 0, 0, 0]); du('ga', 9.80665, [1, 0, -2, 0, 0, 0, 0]);
+  const TEMP = { '°C': 273.15, '°F': 459.67, K: 0, '°R': 0, degC: 273.15, degF: 459.67, degR: 0 };
+  function unitOf(u) {   // "kg*m^2/s^2" → {f, d}
+    let f = 1; const d = [0, 0, 0, 0, 0, 0, 0]; let sign = 1;
+    const parts = String(u).match(/[*/]|[^*/]+/g); if (!parts) throw E('Invalid Unit');
+    for (const p of parts) {
+      if (p === '*') { sign = 1; continue; } if (p === '/') { sign = -1; continue; }
+      const m = /^\(?([A-Za-zΩμ°]+)\)?(?:\^(-?\d+(?:\.\d+)?))?$/.exec(p.trim()); if (!m || !U[m[1]]) throw E('Invalid Unit: ' + p.trim());
+      const e = (m[2] ? +m[2] : 1) * sign, b = U[m[1]]; f *= b.f ** e; b.d.forEach((x, i) => { d[i] += x * e; });
+    }
+    return { f, d };
+  }
+  const sameDims = (a, b) => a.d.every((x, i) => Math.abs(x - b.d[i]) < 1e-9);
+  const BASEU = ['m', 'kg', 's', 'A', 'K', 'mol', 'cd'];
+  const baseStr = (d) => { const num = [], den = []; d.forEach((e, i) => { if (!e) return; (e > 0 ? num : den).push(BASEU[i] + (Math.abs(e) !== 1 ? '^' + Math.abs(e) : '')); }); return (num.join('*') || '1') + (den.length ? '/' + den.join('/') : ''); };
+  const mulU = (a, b, op) => { if (op === '*') return a + '*' + b; const parts = String(b).match(/[*/]|[^*/]+/g); return a + '/' + parts.map((p) => (p === '*' ? '/' : p === '/' ? '*' : p)).join(''); };
+
   class RPL {
     constructor(o = {}) {
       this.W = o.w || 262; this.H = o.h || 160; this.model = o.model || '50g';
       this.fb = new Uint8ClampedArray(this.W * this.H * 4);
       this.color = false; this.power = true; this.rpl = true;
       this.S = []; this.home = { t: 'dir', name: 'HOME', vars: new Map(), parent: null }; this.cwd = this.home;
-      this.mode = { angle: 'RAD', fmt: 'STD', digits: 4, exact: true, big: true };
+      this.mode = { angle: 'RAD', fmt: 'STD', digits: 4, exact: true, big: true }; this.base = 16; this.ws = 64;
       this.ed = null; this.menu = { id: 'VAR', page: 0, path: [] }; this.msg = null; this.err = null;
       this.job = null; this.wait = null; this.halted = null; this.disp = null; this.undo = null; this.running = false;
       this.scr = 'stack'; this.ist = null; this.view = null; this.choose = null; this.plot = null; this.alpha = false;
@@ -182,6 +215,8 @@
         case 'call': case 'kw': return o.v;
         case 'tag': return ':' + o.tag + ': ' + this.str(o.v);
         case 'dir': return 'DIR … END';
+        case 'bin': return '#' + o.v.toString(this.base).toUpperCase() + { 16: 'h', 10: 'd', 8: 'o', 2: 'b' }[this.base];
+        case 'unit': return this.fmtR(o.v) + '_' + o.u;
       }
       return '?';
     }
@@ -277,7 +312,7 @@
           out.push(obj());
         }
       };
-      const word = () => { const st = i; while (i < s.length && !/[\s«»{}\[\]"'(),]/.test(s[i])) i++; return s.slice(st, i); };
+      const word = () => { const st = i; while (i < s.length && !/[\s«»{}\[\]"'(),]/.test(s[i])) { i++; if (s[i - 1] === '_' ) while (i < s.length && /[()^*/]/.test(s[i])) i++; } return s.slice(st, i); };
       const obj = () => {
         ws(); const c = s[i];
         if (c === '"') { const j = s.indexOf('"', i + 1); if (j < 0) throw E('Invalid Syntax'); const v = s.slice(i + 1, j); i = j + 1; return { t: 'str', v }; }
@@ -293,6 +328,8 @@
         if (c === ':' ) { const j = s.indexOf(':', i + 1); if (j < 0) throw E('Invalid Syntax'); const tag = s.slice(i + 1, j); i = j + 1; return { t: 'tag', tag, v: obj() }; }
         if (c === '»' || c === '}' || c === ']' || c === ')' || c === ',') throw E('Invalid Syntax');
         const w = word();
+        const bm = /^#([0-9A-F]+)([hdob]?)$/i.exec(w); if (bm) { const base = { h: 16, d: 10, o: 8, b: 2 }[bm[2].toLowerCase()] || this.base; const digits = bm[1].toUpperCase(); if (![...digits].every((ch) => parseInt(ch, 36) < base)) throw E('Invalid Syntax'); let v = 0n; for (const ch of digits) v = v * BigInt(base) + BigInt(parseInt(ch, 36)); return this.bin(v); }
+        const um = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:E[-+]?\d+)?)_(.+)$/i.exec(w); if (um) { unitOf(um[2]); return { t: 'unit', v: parseFloat(um[1]), u: um[2] }; }
         if (/^[-+]?(\d+\.?\d*|\.\d+)(E[-+]?\d+)?$/i.test(w)) { if (!/[.E]/i.test(w) && this.mode.exact) return BigInt(w); return parseFloat(w.replace(/^(-?)\./, '$10.')); }
         if (KW.has(w)) return { t: 'kw', v: w };
         if (!w) { i++; throw E('Invalid Syntax'); }
@@ -419,6 +456,8 @@
     /* ---------- arithmetic ---------- */
     arith(op, a, b) {
       if (isO(a, 'tag')) a = a.v; if (isO(b, 'tag')) b = b.v;
+      if (isO(a, 'bin') || isO(b, 'bin')) return this.binOp(op, a, b);
+      if (isO(a, 'unit') || isO(b, 'unit')) return this.unitOp(op, a, b);
       if (op === '+' && (isO(a, 'str') || isO(b, 'str'))) return { t: 'str', v: (isO(a, 'str') ? a.v : this.str(a)) + (isO(b, 'str') ? b.v : this.str(b)) };
       if (isO(a, 'list') || isO(b, 'list')) {
         if (op === '+') return { t: 'list', v: (isO(a, 'list') ? a.v : [a]).concat(isO(b, 'list') ? b.v : [b]) };
@@ -431,6 +470,37 @@
       if (isO(a, 'call')) a = { t: 'alg', a: { v: a.v } }; if (isO(b, 'call')) b = { t: 'alg', a: { v: b.v } };
       if (isO(a, 'alg') || isO(b, 'alg')) return this.alg({ op, a: this.toNode(a), b: this.toNode(b) });
       throw E('Bad Argument Type');
+    }
+    bin(v) { const m = (1n << BigInt(this.ws)) - 1n; return { t: 'bin', v: ((v % (m + 1n)) + (m + 1n)) & m }; }
+    binOp(op, a, b) {
+      const v = (o) => (isO(o, 'bin') ? o.v : isInt(o) ? o : isReal(o) ? BigInt(Math.trunc(o)) : (() => { throw E('Bad Argument Type'); })()), x = v(a), y = v(b);
+      switch (op) { case '+': return this.bin(x + y); case '-': return this.bin(x - y); case '*': return this.bin(x * y); case '/': if (!y) throw E('Infinite Result'); return this.bin(x / y); case '^': return this.bin(x ** y); }
+      throw E('Bad Argument Type');
+    }
+    unitOp(op, a, b) {
+      const val = (o) => (isO(o, 'unit') ? o.v : isNum(o) ? num(o) : (() => { throw E('Bad Argument Type'); })());
+      if (op === '+' || op === '-') {
+        if (!isO(a, 'unit') || !isO(b, 'unit')) throw E('Inconsistent Units');
+        const ua = unitOf(a.u), ub = unitOf(b.u); if (!sameDims(ua, ub)) throw E('Inconsistent Units');
+        const bv = b.v * ub.f / ua.f; return { t: 'unit', v: op === '+' ? a.v + bv : a.v - bv, u: a.u };
+      }
+      if (op === '*' || op === '/') {
+        const r = op === '*' ? val(a) * val(b) : val(a) / val(b);
+        if (!isO(a, 'unit')) return { t: 'unit', v: r, u: op === '*' ? b.u : mulU('1', b.u, '/').replace(/^1\//, '1/') };
+        if (!isO(b, 'unit')) return { t: 'unit', v: r, u: a.u };
+        const u = mulU(a.u, b.u, op), uf = unitOf(u); if (uf.d.every((x) => Math.abs(x) < 1e-9)) return r * uf.f;
+        if (a.u === b.u && op === '*' && !/[*/^]/.test(a.u)) return { t: 'unit', v: r, u: a.u + '^2' };
+        return { t: 'unit', v: r, u };
+      }
+      if (op === '^' && isO(a, 'unit') && isNum(b)) { const e = num(b); return { t: 'unit', v: a.v ** e, u: /[*/]/.test(a.u) ? '(' + a.u + ')^' + e : a.u + '^' + e }; }
+      throw E('Bad Argument Type');
+    }
+    convertUnit(x, to) {
+      const tu = isO(to, 'unit') ? to.u : isO(to, 'str') ? to.v : null; if (!tu) throw E('Bad Argument Type');
+      if (!isO(x, 'unit')) throw E('Bad Argument Type');
+      if (TEMP[x.u] !== undefined && TEMP[tu] !== undefined) { const k = (x.v + TEMP[x.u]) * U[x.u].f; return { t: 'unit', v: +(k / U[tu].f - TEMP[tu]).toPrecision(12), u: tu }; }
+      const a = unitOf(x.u), b = unitOf(tu); if (!sameDims(a, b)) throw E('Inconsistent Units');
+      return { t: 'unit', v: +(x.v * a.f / b.f).toPrecision(12), u: tu };
     }
     numOp(op, a, b) {
       if (isInt(a) && isInt(b)) {
@@ -629,6 +699,7 @@
       return (MENUS[id] || []).map((n) => SUBMENU.has(n) ? { label: n, dir: true, act: () => { if (this.ctx() === 'prog' || this.ctx() === 'alg') { this.menu = { id: n, page: 0, back: id }; return; } this.menu = { id: n, page: 0, back: id }; } } : { label: n, act: () => this.menuCmd(n) });
     }
     menuCmd(n) {
+      if (/^1_/.test(n)) { const u = n.slice(2); if (this.ed && /[\d.]$/.test(this.ed.text.slice(0, this.ed.pos))) { this.ins('_' + u); return; } if (this.ed) { const t = this.ed.text; this.ed = null; this.enter(t); } this.push({ t: 'unit', v: 1, u }); return; }
       if (n === 'EDIT') return this.key('down'); if (n === 'VIEW') { if (!this.S.length) throw E('Too Few Arguments'); this.view = { text: this.str(this.S[this.S.length - 1]), top: 0 }; return; }
       if (KW.has(n)) { this.ins((this.ed && !/\s$/.test(this.ed.text.slice(0, this.ed.pos)) && this.ed.pos ? ' ' : '') + n + ' '); return; }
       this.immediate(n, ['π', 'e', 'i'].includes(n) ? n : undefined);
@@ -753,7 +824,7 @@
       if (this.err) { this.rect(0, 0, W, 19); const [a, b] = this.err.split('\n'); this.text(2, 1, a.slice(0, 43), 1, false); this.text(2, 10, (b || '').slice(0, 43), 1, false); }
       else {
         const sh = this.shift === '2nd' ? '↰' : this.shift === 'alpha' ? '↱' : ' ';
-        this.text(1, 1, (this.mode.angle + ' XYZ DEC ' + (this.mode.exact ? 'R=' : 'R~') + " 'X'").slice(0, 34), 1);
+        this.text(1, 1, (this.mode.angle + ' XYZ ' + { 16: 'HEX', 10: 'DEC', 8: 'OCT', 2: 'BIN' }[this.base] + ' ' + (this.mode.exact ? 'R=' : 'R~') + " 'X'").slice(0, 34), 1);
         this.text(W - 30, 1, (this.halted ? 'HLT' : this.job ? 'BSY' : '   ') + sh, 1);
         const path = [], dd = []; for (let d = this.cwd; d; d = d.parent) dd.unshift(d.name);
         path.push('{ ' + dd.join(' ') + ' }'); this.text(1, 10, (this.msg || (this.halted && this.haltMsg) || path[0]).slice(0, 43), 1);
@@ -914,10 +985,11 @@
   for (const op of ['==', '≠', '<', '>', '≤', '≥']) def(op, 2, cmpF(op));
   BUILTIN['<='] = BUILTIN['≤']; BUILTIN['>='] = BUILTIN['≥']; BUILTIN['!='] = BUILTIN['≠'];
   def('=', 2, function (a, b) { return { t: 'alg', a: { op: '=', a: this.toNode(a), b: this.toNode(b) } }; });
-  def('AND', 2, function (a, b) { return this.bool(this.truth(a) && this.truth(b)); }); def('OR', 2, function (a, b) { return this.bool(this.truth(a) || this.truth(b)); });
-  def('XOR', 2, function (a, b) { return this.bool(this.truth(a) !== this.truth(b)); }); def('NOT', 1, function (a) { return this.bool(!this.truth(a)); });
+  const bw = (f, g) => function (a, b) { if (isO(a, 'bin') || isO(b, 'bin')) { const v = (o) => (isO(o, 'bin') ? o.v : BigInt(Math.trunc(num(o)))); return this.bin(g(v(a), v(b))); } return this.bool(f(this.truth(a), this.truth(b))); };
+  def('AND', 2, bw((x, y) => x && y, (x, y) => x & y)); def('OR', 2, bw((x, y) => x || y, (x, y) => x | y)); def('XOR', 2, bw((x, y) => x !== y, (x, y) => x ^ y));
+  def('NOT', 1, function (a) { if (isO(a, 'bin')) return this.bin(~a.v); return this.bool(!this.truth(a)); });
   def('SAME', 2, function (a, b) { return this.bool(this.str(a) === this.str(b)); });
-  def('TYPE', 1, function (a) { if (isReal(a)) return 0; if (isInt(a)) return 28; return { cx: 1, str: 2, vec: 3, mat: 3, list: 5, alg: a.a && a.a.v !== undefined ? 6 : 9, prog: 8, tag: 12, dir: 15 }[a.t] ?? 0; });
+  def('TYPE', 1, function (a) { if (isReal(a)) return 0; if (isInt(a)) return 28; return { bin: 10, unit: 13, cx: 1, str: 2, vec: 3, mat: 3, list: 5, alg: a.a && a.a.v !== undefined ? 6 : 9, prog: 8, tag: 12, dir: 15 }[a.t] ?? 0; });
   // variables
   raw('STO', function () { const [o, n] = this.take(2); const name = this.varName(n); if (BUILTIN[name] || KW.has(name)) { this.S.push(o, n); throw E('Invalid Name'); } this.cwd.vars.set(name, o); });
   raw('▶', function () { BUILTIN.STO.call(this); });
@@ -1007,8 +1079,18 @@
   def('TRACE', 1, function (m) { return m.v.reduce((s, r, i) => this.numOp('+', s, r[i]), 0n); });
   def('RREF', 1, function (m) { const A = m.v.map((r) => r.map(num)), R = A.length, C = A[0].length; let lead = 0; for (let r = 0; r < R && lead < C; r++) { let i = r; while (Math.abs(A[i][lead]) < 1e-14) { i++; if (i === R) { i = r; lead++; if (lead === C) return { t: 'mat', v: A }; } } [A[i], A[r]] = [A[r], A[i]]; const d = A[r][lead]; A[r] = A[r].map((x) => x / d); for (let k = 0; k < R; k++) if (k !== r) { const f = A[k][lead]; A[k] = A[k].map((x, j) => x - f * A[r][j]); } lead++; } return { t: 'mat', v: A.map((r) => r.map((x) => (Math.abs(x) < 1e-13 ? 0 : x))) }; });
   // binary
-  def('R→B', 1, function (a) { return { t: 'str', v: '#' + BigInt(Math.trunc(num(a))).toString(16).toUpperCase() + 'h' }; });
-  def('B→R', 1, function (s) { const m = /^#([0-9A-F]+)([hdob]?)$/i.exec(s.v || ''); if (!m) throw E('Bad Argument Type'); return BigInt(parseInt(m[1], { h: 16, d: 10, o: 8, b: 2 }[m[2].toLowerCase() || 'h'] || 16)); });
+  def('R→B', 1, function (a) { return this.bin(isInt(a) ? a : BigInt(Math.trunc(num(a)))); });
+  def('B→R', 1, function (b) { if (!isO(b, 'bin')) throw E('Bad Argument Type'); return b.v; });
+  for (const [n, bs] of [['HEX', 16], ['DEC', 10], ['OCT', 8], ['BIN', 2]]) raw(n, function () { this.base = bs; });
+  def('STWS', 1, function (n) { this.ws = Math.max(1, Math.min(64, this.int(n))); }); def('RCWS', 0, function () { return BigInt(this.ws); });
+  const shf = (f) => function (b) { if (!isO(b, 'bin')) throw E('Bad Argument Type'); return this.bin(f.call(this, b.v, BigInt(this.ws))); };
+  def('SL', 1, shf((v) => v << 1n)); def('SR', 1, shf((v) => v >> 1n)); def('SLB', 1, shf((v) => v << 8n)); def('SRB', 1, shf((v) => v >> 8n));
+  def('ASR', 1, shf((v, w) => (v >> 1n) | (v & (1n << (w - 1n))))); def('RL', 1, shf((v, w) => (v << 1n) | (v >> (w - 1n)))); def('RR', 1, shf((v, w) => (v >> 1n) | ((v & 1n) << (w - 1n))));
+  // units
+  def('CONVERT', 2, function (x, to) { return this.convertUnit(x, to); });
+  def('UBASE', 1, function (x) { if (!isO(x, 'unit')) throw E('Bad Argument Type'); if (TEMP[x.u] !== undefined) return this.convertUnit(x, { t: 'unit', v: 1, u: 'K' }); const a = unitOf(x.u); return { t: 'unit', v: +(x.v * a.f).toPrecision(12), u: baseStr(a.d) }; });
+  def('UVAL', 1, function (x) { if (!isO(x, 'unit')) throw E('Bad Argument Type'); return x.v; });
+  def('→UNIT', 2, function (v, u) { if (!isO(u, 'unit')) throw E('Bad Argument Type'); return { t: 'unit', v: num(this.toNum(v)), u: u.u }; });
   // output, input, control
   raw('DISP', function () { const [o, n] = this.take(2); const k = this.int(n); this.disp = this.disp || { lines: [] }; this.disp.lines[k - 1] = isO(o, 'str') ? o.v : this.str(o); this.disp.keep = false; });
   raw('CLLCD', function () { this.disp = { lines: [] }; }); raw('FREEZE', function () { this.pop(); if (this.disp) this.disp.freeze = true; }); raw('BEEP', function () { this.take(2); });

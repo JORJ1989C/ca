@@ -80,7 +80,7 @@
       if (k === 'left') this.msel = (this.msel + n - 1) % n; else if (k === 'right') this.msel = (this.msel + 1) % n;
       else if (k === 'up') this.msel = Math.max(0, this.msel - 3); else if (k === 'down') this.msel = Math.min(n - 1, this.msel + 3);
       else if (k === 'enter') this.openApp(APPS[this.msel][0]);
-      else if (k.startsWith('T:') && /^[1-8]$/.test(k[2])) this.openApp(APPS[+k[2] - 1][0]);
+      else if (k.startsWith('T:') && /^[1-9]$/.test(k[2]) && APPS[+k[2] - 1]) this.openApp(APPS[+k[2] - 1][0]);
     }
     /* ---------- Main: CAS with ClassPad names, Real/Complex, numeric list functions ---------- */
     calcRun(p, approx) {

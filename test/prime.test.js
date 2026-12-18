@@ -55,7 +55,7 @@ const near = (a, b, e = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= e *
   ok('CAS keeps the typed entry', c.pg('main').hist.slice(-1)[0].in === 'int(x^2,x,0,3)');
   ok('HOME and CAS histories are separate', H().every((h) => !/factor/.test(h.in)));
   // Function app
-  c.press('apps'); ok('apps library', c.vw === 'apps'); c.render(); tapZone((z) => z.x0 === 7 && z.y0 === 23); tapZone((z) => z.x0 === 7 && z.y0 === 23); ok('tap Function twice opens it', c.vw === 'app' && c.app === 'fun' && c.sub === 'symb');
+  c.press('apps'); ok('apps library', c.vw === 'apps'); c.render(); tapZone((z) => z.x0 === 7 && z.y0 === 21); tapZone((z) => z.x0 === 7 && z.y0 === 21); ok('tap Function twice opens it', c.vw === 'app' && c.app === 'fun' && c.sub === 'symb');
   type('X^2-4'); c.press('enter'); type('2*X+1'); c.press('enter'); ok('two functions', c.live().length === 2);
   c.press('plot'); ok('Plot view', c.sub === 'plot'); c.render();
   c.render(); tapZone((z) => z.y0 === 220 && z.x0 > 150 && z.x0 < 165); ok('Fcn menu', !!c.pop); c.pop.sel = 0; c.press('enter'); c.pop.sel = 0; c.press('enter');
@@ -73,6 +73,17 @@ const near = (a, b, e = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= e *
   c.press('home'); c.press('toolbox'); ok('Toolbox', c.pop && c.pop.items.join() === 'Math,CAS,App,User,Catalog'); c.press('esc');
   c.press('vars'); ok('Vars', !!c.pop); c.press('esc'); c.press('help'); ok('Help', !!c.rbox); c.press('enter');
   c.render(); tapZone((z) => z.y0 === 0 && z.x1 === 320); ok('tap title toggles degrees', c.env.angle === 'deg'); c.env.angle = 'rad';
+  // Parametric / Polar
+  c.press('apps'); c.asel = 5; c.press('enter'); ok('Parametric app', c.app === 'par' && c.sub === 'symb');
+  c.press('plot'); c.render(); ok('default Lissajous plots', c.sub === 'plot');
+  c.cv.par.trace = null; c.render(); tapZone((z) => z.y0 === 220 && z.x0 > 100 && z.x0 < 110); ok('Trace on', !!c.cv.par.trace); c.press('right'); const pt = c.cvCurves()[0].at(c.cv.par.trace.t); ok('trace point', near(pt[0], 3 * Math.sin(2 * 0.05)), pt);
+  c.press('num'); c.render(); ok('Num view', c.sub === 'num'); c.press('symb'); c.cv.par.sel = 2; c.press('enter'); type('T'); c.press('enter'); type('T^2'); c.press('enter'); ok('X2/Y2 entered', c.cv.par.src.X2 === 'T' && c.cv.par.src.Y2 === 'T^2');
+  c.press('apps'); c.asel = 6; c.press('enter'); ok('Polar app', c.app === 'pol'); const q = c.cvCurves()[0].at(0); ok('polar r=2cos3θ at 0', near(q[0], 2) && near(q[1], 0), q); c.press('plot'); c.render();
+  c.render(); tapZone((z) => z.y0 === 220 && z.x0 > 150 && z.x0 < 165); ok('Range menu', !!c.pop); c.pop.sel = 2; c.press('enter'); type('0.1'); c.press('enter'); ok('θstep set', c.cv.pol.rng.tstep === 0.1, c.cv.pol.rng);
+  // INPUT
+  c.files.set('In', 'EXPORT ASK()\nBEGIN\n  LOCAL r;\n  INPUT(r, "Circle", "Radius");\n  RETURN π*r^2;\nEND;\n'); c.compileAll(true);
+  c.press('home'); type('ASK()'); c.press('enter'); settle(); ok('INPUT form waits', c.wait2 && c.wait2.input && c.wait2.input.title === 'Circle'); c.render();
+  type('2'); c.press('enter'); settle(); ok('INPUT value used', near(+last().out, 4 * Math.PI, 1e-9), last());
   c.render(); ok('renders', c.fb.some((v, i) => i % 4 === 0 && v < 60));
   console.log(`${pass}/${pass + fail} Prime tests passed`);
   process.exit(fail ? 1 : 0);

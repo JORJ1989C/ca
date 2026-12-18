@@ -125,6 +125,28 @@ const ok = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log
     fresh(); run("'K' 1 10 'K^2' Σ"); ok('Σ', top() === '385', top());
     fresh(); run('60 FACTOR'); ok('FACTOR integer', top() === "'2^2*3*5'", top());
   }
+  // binary integers
+  fresh(); run('#FFh #1h +'); ok('binary add', top() === '#100h', top());
+  run('DEC'); ok('DEC display', top() === '#256d'); run('BIN'); ok('BIN display', top() === '#100000000b'); run('HEX');
+  fresh(); run('#F0h #3Ch AND'); ok('bitwise AND', top() === '#30h', top()); fresh(); run('#F0h #0Fh OR'); ok('bitwise OR', top() === '#FFh');
+  fresh(); run('8 STWS #FFh #1h +'); ok('word size wraps', top() === '#0h', top()); run('64 STWS');
+  fresh(); run('#1h SL SL SL'); ok('SL', top() === '#8h'); fresh(); run('#8h SR'); ok('SR', top() === '#4h');
+  fresh(); run('255 R→B'); ok('R→B', top() === '#FFh'); run('B→R'); ok('B→R', top() === '255');
+  fresh(); run('#1h RR'); ok('RR wraps to the top bit', top() === '#8000000000000000h', top());
+  // units
+  fresh(); run('5_m 3_m +'); ok('unit add', top() === '8._m', top());
+  fresh(); run('1_m 50_cm +'); ok('converts to the first unit', top() === '1.5_m', top());
+  fresh(); run('6_ft 1_m CONVERT'); ok('CONVERT ft→m', top() === '1.8288_m', top());
+  fresh(); run('100_°C 1_°F CONVERT'); ok('temperature CONVERT', top() === '212._°F', top());
+  fresh(); run('37_degC 1_degF CONVERT'); ok('ASCII temperature names', top() === '98.6_degF', top());
+  fresh(); run('60_mph 1_km/h CONVERT'); ok('compound CONVERT', top() === '96.56064_km/h', top());
+  fresh(); run('10_m 2_s /'); ok('unit divide', top() === '5._m/s', top());
+  fresh(); run('3_m 4_m *'); ok('m*m = m^2', top() === '12._m^2', top());
+  fresh(); run('2_kg 9.8_m/s^2 *'); run('1_N CONVERT'); ok('kg·m/s² → N', top() === '19.6_N', top());
+  fresh(); run('1_kWh UBASE'); ok('UBASE', top() === '3600000._m^2*kg/s^2', top());
+  fresh(); run('5_m 3_s +'); ok('Inconsistent Units', /Inconsistent Units/.test(c.err || ''));
+  fresh(); run('2_m 3 *'); ok('scalar × unit', top() === '6._m'); fresh(); run('5_m 5_m /'); ok('unit cancels', top() === '1.');
+  fresh(); run('12_in UVAL'); ok('UVAL', top() === '12.');
   // persistence round trip
   fresh(); run("« 1 + » 'INC' STO [[ 1 2 ][ 3 4 ]] 'M' STO 'X^2+1' 1/3 { 1 \"s\" 2. }"); c.persist && c.persist();
   // rendering both sizes
