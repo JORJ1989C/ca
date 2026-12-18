@@ -15,7 +15,6 @@
 
   const hot = window.claude?.hot;
   let S = { exhibit: 'ti-15', theme: store.get('theme', 'museum'), match: store.get('match', false), cat: 'all', brand: 'all' };
-  let calc = null, dev = null, shift = false;
 
   /* ---------------- themes ---------------- */
   function applyTheme() {
@@ -43,11 +42,11 @@
     if (['blueprint', 'one-bit-dither', 'swiss-motion', 'instruction-manual'].includes(t.id)) el.classList.add('outline');
   }
 
-  /* ---------------- device ---------------- */
-  function buildDevice(id) {
+  /* ---------------- device unit (one working calculator in any container) ---------------- */
+  function makeUnit(id, mount) {
     const D = DEVICES[id];
-    dev = D; calc = D.make();
-    const mount = $('#mount');
+    const u = { id, D, calc: D.make(), shift: false, mount, ticking: false, saveT: 0, onChange: null };
+    const calc = u.calc;
     const keys = D.keys.map(([label, cmd, cls = '', sub, cmd2, sub3, cmd3]) =>
       `<button type="button" class="${cls}" data-cmd="${esc(cmd)}"${cmd2 ? ` data-cmd2="${esc(cmd2)}"` : ''}${cmd3 ? ` data-cmd3="${esc(cmd3)}"` : ''} aria-label="${esc(label)}${sub ? ', shifted ' + esc(sub) : ''}${sub3 ? ', g ' + esc(sub3) : ''}">${sub ? `<i>${esc(sub)}</i>` : ''}${esc(label)}${sub3 ? `<b>${esc(sub3)}</b>` : ''}</button>`).join('');
     const sw = (D.switches || []).map((s) => `<div class="switch"><span>${esc(s.label)}</span><div role="group" aria-label="${esc(s.label)}">${s.opts.map(([l, v]) =>
@@ -63,84 +62,87 @@
       : D.screen === 'dots4' ? annRow + `<canvas class="dots4" id="dots"></canvas>`
       : D.screen === 'mixed' ? annRow + `<canvas class="dots1" id="dots"></canvas><div id="seg"></div>`
       : `<div id="seg"></div>`;
-    shift = false;
-    mount.innerHTML = `<div class="dev" data-skin="${D.skin}"${D.rpn ? ' data-rpn' : ''} id="dev">
+    mount.innerHTML = `<div class="dev" data-skin="${D.skin}"${D.rpn ? ' data-rpn' : ''}${mount.id === 'mount' ? ' id="dev"' : ''}>
       <div class="brandrow"><span><span class="model">${esc(D.name)}</span></span>${D.solar ? '<span class="solar" aria-hidden="true"></span>' : ''}</div>
       <div class="bezel"><div class="lcd">${screen}</div></div>
       ${sw ? `<div class="switches">${sw}</div>` : ''}${mini ? `<div class="mini">${mini}</div>` : ''}${strip ? `<div class="strip"${stripStyle} aria-label="${D.rpn ? 'Register letters' : 'Place-value keys'}">${strip}</div>` : ''}
       <div class="keys${D.shift ? ' shifted' : ''}" style="grid-template-columns:repeat(${D.cols},minmax(0,1fr))">${keys}</div></div>`;
-    const el = $('#dev');
+    const el = u.el = mount.querySelector('.dev');
+    const q = (sel) => el.querySelector(sel);
     devStyleVars(el);
-    el.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.sw) { calc[b.dataset.sw] = JSON.parse(b.dataset.val); el.querySelectorAll(`[data-sw="${b.dataset.sw}"]`).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); return; }
-      if (b.dataset.cmd === '2nd') { shift = shift ? false : true; draw(); return; }
-      if (b.dataset.cmd === 'f' || b.dataset.cmd === 'g') { shift = shift === b.dataset.cmd ? false : b.dataset.cmd; draw(); return; }
-      if (b.dataset.cmd) { const c = shift === 'g' ? (b.dataset.cmd3 || b.dataset.cmd) : shift ? (b.dataset.cmd2 || b.dataset.cmd) : b.dataset.cmd; shift = false; press(c); }
-    });
-    draw();
+    u.click = (b) => {
+      if (b.dataset.sw) { calc[b.dataset.sw] = JSON.parse(b.dataset.val); el.querySelectorAll(`[data-sw="${b.dataset.sw}"]`).forEach((x) => x.setAttribute('aria-pressed', x === b)); u.draw(); return; }
+      if (b.dataset.cmd === '2nd') { u.shift = u.shift ? false : true; u.draw(); return; }
+      if (b.dataset.cmd === 'f' || b.dataset.cmd === 'g') { u.shift = u.shift === b.dataset.cmd ? false : b.dataset.cmd; u.draw(); return; }
+      if (b.dataset.cmd) { const c = u.shift === 'g' ? (b.dataset.cmd3 || b.dataset.cmd) : u.shift ? (b.dataset.cmd2 || b.dataset.cmd) : b.dataset.cmd; u.shift = false; u.press(c); }
+    };
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) u.click(b); });
+    const pump = () => { if (!calc.tick) { u.ticking = false; return; } const more = calc.tick(); u.draw(); if (more) requestAnimationFrame(pump); else u.ticking = false; };
+    u.press = (cmd) => {
+      calc.press(cmd); u.draw();
+      if (calc.running && !u.ticking) { u.ticking = true; requestAnimationFrame(pump); }
+      if (calc.persist) { clearTimeout(u.saveT); u.saveT = setTimeout(() => calc.persist(), 700); }
+    };
+    u.restyle = () => { el.removeAttribute('style'); devStyleVars(el); u.draw(); };
+    u.draw = () => {
+      const dev = D, shift = u.shift;
+      const $ = (s) => q(s);
+      const cs = getComputedStyle(el);
+      const expText = (d) => (d.expRaw !== undefined && d.expRaw !== null ? (d.expNeg ? '-' : '') + d.expRaw : d.exp === null || d.exp === undefined ? '' : String(d.exp));
+      if (dev.screen === 'seg') {
+        const d = calc.display();
+        const ann = (d.ann || []).concat(shift === 'f' ? ['f'] : shift === 'g' ? ['g'] : shift ? ['2nd'] : []);
+        if (d.textMode && dev.rpn) { d.text = keycodes(d, dev); d.exp = null; }
+        $('#seg').innerHTML = LCD.seg7({ digits: dev.digits, text: d.off ? '' : d.text, neg: d.neg, ann, annList: dev.annList, triads: dev.triads, off: d.off, expField: dev.expField, expText: d.off ? '' : expText(d) });
+      } else if (dev.screen === 'pixel') {
+        calc.shift = shift === 'g' ? 'alpha' : shift ? '2nd' : null; calc.render();
+        const cv = $('#pix'), ctx = cv.getContext('2d'), img = ctx.createImageData(dev.pw, dev.ph);
+        if (dev.pw < 200) {   // monochrome: ink pixels over the LCD colour
+          const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416', m = /^#?([0-9a-f]{6})$/i.exec(ink), n = m ? parseInt(m[1], 16) : 0x1d2416;
+          for (let i = 0; i < calc.fb.length; i += 4) { const on = calc.fb[i + 3] > 0 && calc.fb[i] + calc.fb[i + 1] + calc.fb[i + 2] < 400; img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = on ? 235 : 14; }
+        } else img.data.set(calc.fb);
+        ctx.putImageData(img, 0, 0);
+      } else if (dev.screen === 'dotsN') {
+        const d = calc.display();
+        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
+        const rows = []; for (let r = 0; r < dev.rows; r++) rows.push({ text: d.off ? '' : (d.lines[r] || ''), align: 'left' });
+        LCD.dots($('#dots'), { cols: dev.chars, lines: rows }, { on: ink, off: hexA(ink, 0.07) });
+        const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
+        el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
+        if (dev.softRow) el.querySelectorAll('.keys .soft').forEach((b, j) => { b.textContent = (d.soft && d.soft[j]) || ''; });
+      } else if (dev.screen === 'dots2') {
+        const d = calc.display();
+        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
+        LCD.dots($('#dots'), { cols: dev.chars, lines: d.off ? [{ text: '' }, { text: '' }] : [{ text: d.l1, align: d.textMode ? 'left' : 'right' }, { text: d.l2, align: d.textMode ? 'left' : 'right' }] }, { on: ink, off: hexA(ink, 0.07) });
+        const ann = d.off ? [] : (d.ann || []).concat(shift === 'f' ? ['f'] : shift === 'g' ? ['g'] : []);
+        el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
+      } else if (dev.screen === 'dots4') {
+        const d = calc.display();
+        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
+        LCD.dots($('#dots'), { cols: dev.chars, lines: d.off ? [{ text: '' }, { text: '' }, { text: '' }, { text: '' }] : d.lines, inv: d.off ? [] : d.inv }, { on: ink, off: hexA(ink, 0.07) });
+        const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
+        el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
+      } else if (dev.screen === 'mixed') {
+        const d = calc.display();
+        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
+        LCD.dots($('#dots'), { cols: dev.chars, lines: [{ text: d.off ? '' : d.l1, align: 'left' }], inv: d.off ? [] : d.inv }, { on: ink, off: hexA(ink, 0.07) });
+        const l2 = d.off ? { text: '', neg: false, exp: null } : d.l2;
+        $('#seg').innerHTML = LCD.seg7({ digits: dev.digits, text: l2.text, neg: l2.neg, off: d.off, expField: true, expText: d.off ? '' : expText(l2) });
+        const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
+        el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
+      } else {
+        const d = calc.display();
+        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
+        LCD.dots($('#dots'), { cols: dev.chars, lines: [{ text: d.l1, align: 'left' }, { text: d.l2, align: 'right' }], inv: d.inv, counter: d.counter },
+          { on: ink, off: hexA(ink, 0.07) });
+        el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', d.ann.includes(s.dataset.a)));
+      }
+      if (u.onChange) u.onChange();
+    };
+    u.draw();
+    return u;
   }
-  function renderDevice() { const el = $('#dev'); if (el && dev) { el.removeAttribute('style'); devStyleVars(el); draw(); } }
-  let ticking = false;
-  function pump() { if (!calc || !calc.tick) { ticking = false; return; } const more = calc.tick(); draw(); if (more) requestAnimationFrame(pump); else ticking = false; }
-  let saveT = 0;
-  function press(cmd) { if (!calc) return; calc.press(cmd); draw(); if (calc.running && !ticking) { ticking = true; requestAnimationFrame(pump); } if (calc.persist) { clearTimeout(saveT); const c = calc; saveT = setTimeout(() => c.persist(), 700); } }
-  addEventListener('pagehide', () => { if (calc && calc.persist) calc.persist(); });
-  function draw() {
-    if (!calc || !dev) return;
-    const el = $('#dev'); if (!el) return;
-    const cs = getComputedStyle(el);
-    const expText = (d) => (d.expRaw !== undefined && d.expRaw !== null ? (d.expNeg ? '-' : '') + d.expRaw : d.exp === null || d.exp === undefined ? '' : String(d.exp));
-    if (dev.screen === 'seg') {
-      const d = calc.display();
-      const ann = (d.ann || []).concat(shift === 'f' ? ['f'] : shift === 'g' ? ['g'] : shift ? ['2nd'] : []);
-      if (d.textMode && dev.rpn) { d.text = keycodes(d); d.exp = null; }
-      $('#seg').innerHTML = LCD.seg7({ digits: dev.digits, text: d.off ? '' : d.text, neg: d.neg, ann, annList: dev.annList, triads: dev.triads, off: d.off, expField: dev.expField, expText: d.off ? '' : expText(d) });
-    } else if (dev.screen === 'pixel') {
-      calc.shift = shift === 'g' ? 'alpha' : shift ? '2nd' : null; calc.render();
-      const cv = $('#pix'), ctx = cv.getContext('2d'), img = ctx.createImageData(dev.pw, dev.ph);
-      if (dev.pw < 200) {   // monochrome: ink pixels over the LCD colour
-        const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416', m = /^#?([0-9a-f]{6})$/i.exec(ink), n = m ? parseInt(m[1], 16) : 0x1d2416;
-        for (let i = 0; i < calc.fb.length; i += 4) { const on = calc.fb[i + 3] > 0 && calc.fb[i] + calc.fb[i + 1] + calc.fb[i + 2] < 400; img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = on ? 235 : 14; }
-      } else img.data.set(calc.fb);
-      ctx.putImageData(img, 0, 0);
-    } else if (dev.screen === 'dotsN') {
-      const d = calc.display();
-      const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
-      const rows = []; for (let r = 0; r < dev.rows; r++) rows.push({ text: d.off ? '' : (d.lines[r] || ''), align: 'left' });
-      LCD.dots($('#dots'), { cols: dev.chars, lines: rows }, { on: ink, off: hexA(ink, 0.07) });
-      const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
-      el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
-      if (dev.softRow) el.querySelectorAll('.keys .soft').forEach((b, j) => { b.textContent = (d.soft && d.soft[j]) || ''; });
-    } else if (dev.screen === 'dots2') {
-      const d = calc.display();
-      const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
-      LCD.dots($('#dots'), { cols: dev.chars, lines: d.off ? [{ text: '' }, { text: '' }] : [{ text: d.l1, align: d.textMode ? 'left' : 'right' }, { text: d.l2, align: d.textMode ? 'left' : 'right' }] }, { on: ink, off: hexA(ink, 0.07) });
-      const ann = d.off ? [] : (d.ann || []).concat(shift === 'f' ? ['f'] : shift === 'g' ? ['g'] : []);
-      el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
-    } else if (dev.screen === 'dots4') {
-      const d = calc.display();
-      const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
-      LCD.dots($('#dots'), { cols: dev.chars, lines: d.off ? [{ text: '' }, { text: '' }, { text: '' }, { text: '' }] : d.lines, inv: d.off ? [] : d.inv }, { on: ink, off: hexA(ink, 0.07) });
-      const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
-      el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
-    } else if (dev.screen === 'mixed') {
-      const d = calc.display();
-      const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
-      LCD.dots($('#dots'), { cols: dev.chars, lines: [{ text: d.off ? '' : d.l1, align: 'left' }], inv: d.off ? [] : d.inv }, { on: ink, off: hexA(ink, 0.07) });
-      const l2 = d.off ? { text: '', neg: false, exp: null } : d.l2;
-      $('#seg').innerHTML = LCD.seg7({ digits: dev.digits, text: l2.text, neg: l2.neg, off: d.off, expField: true, expText: d.off ? '' : expText(l2) });
-      const ann = d.off ? [] : (d.ann || []).concat(shift ? ['2nd'] : []);
-      el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', ann.includes(s.dataset.a)));
-    } else {
-      const d = calc.display();
-      const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416';
-      LCD.dots($('#dots'), { cols: dev.chars, lines: [{ text: d.l1, align: 'left' }, { text: d.l2, align: 'right' }], inv: d.inv, counter: d.counter },
-        { on: ink, off: hexA(ink, 0.07) });
-      el.querySelectorAll('#anns span').forEach((s) => s.classList.toggle('on', d.ann.includes(s.dataset.a)));
-    }
-  }
-  function keycodes(d) {        // 15C-style program line: 001-42.21.11
+  function keycodes(d, dev) {        // 15C-style program line: 001-42.21.11
     if (d.prgLine === undefined) return d.text.replace(/[^0-9 .-]/g, ' ');
     const line = String(d.prgLine).padStart(3, '0');
     if (!d.prgIns) return line + '-';
@@ -162,7 +164,10 @@
     if (!m) return `rgba(0,0,0,${a})`;
     const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
   }
-  new ResizeObserver(() => draw()).observe(document.getElementById('mount'));
+  let U = null;      // the unit on the main stage
+  function buildDevice(id) { U = makeUnit(id, $('#mount')); }
+  function renderDevice() { if (U) U.restyle(); if (window.Museum && window.Museum.onTheme) window.Museum.onTheme(); }
+  new ResizeObserver(() => { if (U) U.draw(); }).observe(document.getElementById('mount'));
 
   /* keyboard */
   const KEYMAP = {
@@ -183,35 +188,40 @@
   for (const id of ['c991', 'c991ex', 'c115', 'c82', 'c5800', 'h300']) KEYMAP[id] = Object.assign({}, KEYMAP.mv4, { Escape: 'clear', x: 'xv' });
   for (const id of ['c82ms', 'h10']) KEYMAP[id] = Object.assign({}, KEYMAP.s30x2, { Escape: 'clear' });
   KEYMAP.c260 = Object.assign({}, KEYMAP.s30xa, { Escape: 'onc' });
-  addEventListener('keydown', (e) => {
-    if (!dev || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '@' || (e.shiftKey && e.code === 'Digit2')) { if (dev.shift) { e.preventDefault(); shift = dev.shift === 'fg' ? (shift === 'f' ? false : 'f') : !shift; draw(); } return; }
-    if (dev.shift === 'fg' && (e.key === '[' || e.key === ']')) { e.preventDefault(); const w = e.key === '[' ? 'f' : 'g'; shift = shift === w ? false : w; draw(); return; }
-    if (e.target.closest && e.target.closest('select,input,textarea')) return;
-    if (calc && calc.textMode && calc.textMode()) {
+  function unitKey(u, e) {      // keyboard → calculator; returns true when used
+    if (!u || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const dev = u.D, calc = u.calc;
+    if (e.key === '@' || (e.shiftKey && e.code === 'Digit2')) { if (dev.shift) { u.shift = dev.shift === 'fg' ? (u.shift === 'f' ? false : 'f') : !u.shift; u.draw(); return true; } return false; }
+    if (dev.shift === 'fg' && (e.key === '[' || e.key === ']')) { const w = e.key === '[' ? 'f' : 'g'; u.shift = u.shift === w ? false : w; u.draw(); return true; }
+    if (calc.textMode && calc.textMode()) {
       const tk = e.key.length === 1 ? 'T:' + e.key : { Backspace: 'bksp', Delete: 'del', Tab: 'T:  ', Home: 'bol', End: 'eol', Enter: 'enter', Escape: 'clear', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
-      if (tk) { e.preventDefault(); press(tk); return; }
+      if (tk) { u.press(tk); return true; }
     }
-    const id = Object.keys(DEVICES).find((k) => DEVICES[k] === dev);
-    const map = KEYMAP[id] || {};
+    const id = u.id, map = KEYMAP[id] || {};
     let k = e.key, cmd = map[k];
     if (!cmd) {
       if (/^[0-9]$/.test(k)) cmd = k;
       else if (k === '.' || k === ',') cmd = '.';
       else if (k === '+') cmd = '+';
       else if (k === '-') cmd = '-';
-      else if (k === '*' || (k === 'x' && !['mv4', 'pro36'].includes(id))) cmd = (DEVICES[id].screen || '').startsWith('dots') || DEVICES[id].screen === 'mixed' ? '×' : '*';
+      else if (k === '*' || (k === 'x' && !['mv4', 'pro36'].includes(id))) cmd = (dev.screen || '').startsWith('dots') || dev.screen === 'mixed' ? '×' : '*';
       else if (k === '/') cmd = '/';
       else if (k === 'Enter' || k === '=') cmd = '=';
       else if (k === '%') cmd = '%';
     }
-    if (!cmd) return;
-    const btn = $(`#dev [data-cmd="${CSS.escape(cmd)}"]`);
-    if (!btn && !['onc', 'on', 'ac'].includes(cmd)) return;
-    e.preventDefault();
-    if (btn) { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 90); }
-    press(cmd);
+    if (!cmd) return false;
+    const btn = u.el.querySelector(`[data-cmd="${CSS.escape(cmd)}"]`);
+    if (!btn && !['onc', 'on', 'ac'].includes(cmd)) return false;
+    if (btn) { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 90); u.pressedEl = btn; setTimeout(() => { if (u.pressedEl === btn) { u.pressedEl = null; if (u.onChange) u.onChange(); } }, 120); }
+    u.press(cmd);
+    return true;
+  }
+  addEventListener('keydown', (e) => {
+    if (window.Museum && window.Museum.hallOpen) return;
+    if (e.target.closest && e.target.closest('select,input,textarea')) return;
+    if (unitKey(U, e)) e.preventDefault();
   });
+  addEventListener('pagehide', () => { if (U && U.calc.persist) U.calc.persist(); });
 
   /* ---------------- stage ---------------- */
   const catName = (c) => (CATS.find((x) => x[0] === c) || [, c])[1];
@@ -229,7 +239,7 @@
         <p class="kbd">Keyboard: digits, + − * /, Enter for =, Esc to clear, Delete for all clear, r for √.</p>`;
       buildDevice(ex.sim);
     } else {
-      dev = null; calc = null;
+      U = null;
       const playable = CATALOG.filter((x) => x.sim);
       $('#mount').innerHTML = `<div class="placeholder"><div><b>Phase ${ex.phase}</b>${esc(PHASES[ex.phase - 1][0])}<br>Its simulator is scheduled for this phase.</div></div>`;
       body = `<p class="sub">${esc(ex.notes)}</p><dl class="specs">${specs}</dl>
@@ -290,6 +300,13 @@
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
+  window.Museum = Object.assign(window.Museum || {}, { makeUnit, unitKey, catName, PHASES, esc });
+  $('#hallBtn').addEventListener('click', async () => {
+    const b = $('#hallBtn'); b.disabled = true; const t = b.textContent; b.textContent = 'Opening hall…';
+    try { const m = await import('./hall.js'); await m.openHall(); }
+    catch (err) { console.error(err); alert('The 3D hall could not start: ' + (err && err.message ? err.message : err)); }
+    finally { b.disabled = false; b.textContent = t; }
+  });
   function start(saved) {
     S = Object.assign(S, saved || {});
     if (!THEMES.find((t) => t.id === S.theme)) S.theme = 'museum';

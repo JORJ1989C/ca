@@ -7,7 +7,9 @@
 <meta name="claude:search" content="An in-browser museum of TI, HP and Casio calculators. Visitors browse a catalog of every model with its display, firmware and operating system, and play working calculator simulators with original designs, pressing keys on screen or with the keyboard. The look can be switched between several styles, such as blueprint, amber terminal, Bauhaus and risograph.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="css/museum.css">
+<link rel="stylesheet" href="css/hall.css">
 <link rel="stylesheet" href="css/devices.css">
 <style>:root{--bg:#e9e6df;--panel:#f7f5f0;--ink:#16171a;--muted:#5d5f66;--accent:#2346d8;--line:#cfcac0;--wall:#d9d4ca}
 @media (prefers-color-scheme:dark){:root{--bg:#141518;--panel:#1d1f24;--ink:#eeece7;--muted:#a2a3a8;--accent:#7f97ff;--line:#30333a;--wall:#0e0f11}}</style>
@@ -16,6 +18,7 @@
 <header class="top"><div class="wrap">
   <div><h1>Calculator museum</h1><p>TI, HP and Casio, from four-function to CAS. Pick an exhibit; playable ones work like the real thing.</p></div>
   <div class="controls">
+    <button type="button" id="hallBtn" class="hallbtn">Walk the 3D hall</button>
     <div class="seg" role="group" aria-label="Change calculator"><button type="button" id="prev" aria-label="Previous calculator">◄ Prev</button><button type="button" id="next" aria-label="Next calculator">Next ►</button></div>
     <label for="theme">Style <select id="theme"></select></label>
     <div class="seg" id="match" role="group" aria-label="Calculator look"><button type="button" data-m="0" aria-pressed="true">Original look</button><button type="button" data-m="1" aria-pressed="false">Match style</button></div>
@@ -40,6 +43,20 @@
   Every simulator here is an original design running original firmware written for this museum. None of it is TI, HP or Casio software, and the museum isn’t affiliated with them; model names belong to their owners. Alternate styles adapt palettes from <a href="https://github.com/lemomo-ai/lemo-opuscar">Lemo-Opuscar</a> by Lemomo (LemoLab), whose docs are licensed CC BY-NC 4.0.
 </div></footer>
 
+<div id="hall" hidden>
+  <canvas id="hallCanvas" aria-label="3D calculator hall"></canvas>
+  <div class="hud">
+    <div class="hud-top"><button type="button" id="hallExit">Exit hall</button><span id="hallPad" class="pad" hidden>Controller connected</span></div>
+    <div class="cross" id="hallCross" aria-hidden="true"></div>
+    <div class="prompt" id="hallPrompt" hidden></div>
+    <div class="hint" id="hallHint"></div>
+    <div class="hud-held" id="hallHeldBar" hidden><button type="button" id="hallDrop">Put down (Tab)</button></div>
+    <div class="stick" id="hallStick" hidden><i></i></div>
+    <button type="button" class="tbtn" id="hallTouchPick" hidden>Pick up</button>
+    <div class="loading" id="hallLoading">Setting up the hall…</div>
+  </div>
+</div>
+<div id="hallStage" aria-hidden="true"></div>
 <script src="js/fraction.js"></script>
 <script src="js/lcd.js"></script>
 <script src="js/engine-basic.js"></script>
@@ -54,7 +71,7 @@
 <script src="js/fin.js"></script>
 <script src="js/engine-fin.js"></script>
 <script src="js/engine-graph.js"></script>
-  <script src="js/engine-python.js"></script>
+<script src="js/engine-python.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/devices.js"></script>
