@@ -201,6 +201,7 @@
   KEYMAP.c9750 = KEYMAP.cg50;
   KEYMAP.ns = { Enter: 'enter', Escape: 'esc', Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'pgprev', PageDown: 'pgnext', F1: 'menu', F2: 'doc', F3: 'var', F4: 'catalog', Home: 'home', F6: 'scratch' };
   KEYMAP.nscx = KEYMAP.nscas = KEYMAP.ns;
+  KEYMAP.prime = Object.assign({}, KEYMAP.ns, { Escape: 'esc', F1: 'sk1', F2: 'sk2', F3: 'sk3', F4: 'sk4', F5: 'sk5', F6: 'sk6' });
   KEYMAP.hp50 = KEYMAP.hp48 = Object.assign({}, KEYMAP.ns, { Escape: 'cancel', Backspace: 'del', Delete: 'delr', F1: 'f1', F2: 'f2', F3: 'f3', F4: 'f4', F5: 'f5', F6: 'f6', PageDown: 'nxt', PageUp: 'prev', Home: 'home', End: 'endl' });
   KEYMAP.cp400 = Object.assign({}, KEYMAP.ns, { Escape: 'clear', F1: 'cpmenu', F2: 'cpset', F3: 'resize', F4: 'swap', F5: 'kbd', Tab: 'tab' });
   KEYMAP.t89 = KEYMAP.v200 = Object.assign({}, KEYMAP.ns, { Escape: 'esc', F1: 'f1', F2: 'f2', F3: 'f3', F4: 'f4', F5: 'f5', F6: 'f6', Home: 'home' });

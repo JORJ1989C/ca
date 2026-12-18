@@ -521,5 +521,23 @@
     w];
   D.hp50 = { name: 'RPL-50', cls: 'RPL graphing calculator', standsFor: 'hp-50g', skin: 'hp50', screen: 'pixel', pw: 262, ph: 160, mono: true, shift: true, cols: 30, make: () => new RPL({ w: 262, h: 160, model: '50g' }), keys: kRPL, annList: [], does: doesRPL('131×80 screen drawn at double resolution; the CAS downloads on first symbolic command') };
   D.hp48 = { name: 'RPL-48', cls: 'RPL graphing calculator', standsFor: 'hp-48gii', skin: 'hp48', screen: 'pixel', pw: 262, ph: 128, mono: true, shift: true, cols: 30, make: () => new RPL({ w: 262, h: 128, model: '48gII' }), keys: kRPL, annList: [], does: doesRPL('131×64 screen drawn at double resolution (fewer stack levels than the 50g)') };
+  /* ---------- HP Prime-style ---------- */
+  const kPrime = [
+    fk('Apps', 'apps'), fk('Symb', 'symb'), fk('Plot', 'plot'), fk('Num', 'num'), fk('Help', 'help'), fk('Esc', 'esc', 'ON', 'on'),
+    fk('Home', 'home'), fk('CAS', 'cas'), fk('View', 'view'), fk('Vars', 'vars'), fk('Toolbox', 'toolbox'), fk('Prgm', 'prgm'),
+    fk('◄', 'left'), fk('▲', 'up'), fk('▼', 'down'), fk('►', 'right'), fk('Del', 'del'), fk('Clear', 'clear'),
+    ['Shift', '2nd', 's2 fk'], fk('xtθn', 'xt'), fk('aᵇ', '^', 'ˣ√y', 'T:root('), fk('(', '(', '{ }', 'T:{'), fk(')', ')', '}', 'T:}'), fk(',', ',', '=', 'T:='),
+    fk('SIN', 'sin', 'ASIN', 'asin'), fk('COS', 'cos', 'ACOS', 'acos'), fk('TAN', 'tan', 'ATAN', 'atan'), fk('LN', 'ln', 'eˣ', 'T:e^('), fk('LOG', 'log', '10ˣ', 'T:10^('), fk('x²', 'T:^2', '√', 'sqrt'),
+    fk('(−)', 'neg'), fk('Sto▶', 'sto'), fk('Ans', 'ans'), fk('π', 'pi'), fk('≈', 'approx'), fk('EEX', 'ee'),
+    nk('7', '7', 'n'), nk('8', '8', 'n'), nk('9', '9', 'n'), nk('÷', '/', 'o'), nk('=', 'T:=', 'm', '≠', 'T:≠'),
+    nk('4', '4', 'n'), nk('5', '5', 'n'), nk('6', '6', 'n'), nk('×', '*', 'o'), nk('<', 'T:<', 'm', '≤', 'T:≤'),
+    nk('1', '1', 'n'), nk('2', '2', 'n'), nk('3', '3', 'n'), nk('−', '-', 'o'), nk('>', 'T:>', 'm', '≥', 'T:≥'),
+    nk('0', '0', 'n'), nk('.', '.', 'n'), nk('i', 'T:i', 'm'), nk('+', '+', 'o'), nk('Enter', 'enter', 'e'),
+  ];
+  D.prime = { name: 'P-1', cls: 'Colour touchscreen CAS calculator', standsFor: 'hp-prime', skin: 'prime', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 30, make: () => new HPPrime(), keys: kPrime, annList: [], does: [
+    'HOME view (numbers: 5▶A, Ans) and CAS view (solve(x^2=4,x) → {-2,2}, factor, diff, int, limit, simplify), each with its own history; tap a line to select it, Copy pastes it back. Tap the title bar to switch Rad/Deg. Touch the soft buttons along the bottom',
+    'Apps library: Function (Symb: F1…F0 with check boxes; Plot: Zoom, Trace, Go To, Fcn → Root, Intersection, Slope, Signed area, Extremum; Num: table with start/step), Solve, Statistics 2Var (C1/C2 data, Stats, fits, plot), Spreadsheet, Geometry. Symb / Plot / Num keys switch views',
+    'Programs (Prgm): HP PPL editor with keyword colours, Check (shows the line of any error), templates, Run. EXPORT name(args) BEGIN … END; LOCAL, := and ▶, IF THEN ELSE END, CASE … DEFAULT, FOR FROM TO/DOWNTO STEP DO, WHILE DO, REPEAT UNTIL, BREAK, RETURN, PRINT (terminal), MSGBOX, WAIT, AND/OR/NOT/MOD. Programs run from HOME or inside expressions; Esc stops one. Saved in this browser',
+    'Toolbox (Math, CAS, App, User, Catalog) and Vars menus insert commands, variables and your programs. The CAS downloads on first use'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

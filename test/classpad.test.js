@@ -85,6 +85,7 @@ const near = (a, b, e = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= e *
   c.press('down'); c.press('exe'); c.press('clear'); c.nsv.ed = null; c.nsv.sel = 2; type('1'); c.press('exe');
   c.nsv.vars.x = 2; c.nsSolve(); ok('solves x²+1=10 from guess 2 → 3', near(c.nsv.vars.x, 3), c.nsv.vars);
   c.nsv.solveFor = 'y'; c.nsSolve(); ok('solve for y', near(c.nsv.vars.y, 1), c.nsv.vars);
+  c.nsv.eq = { text: 'A*B=12', pos: 6 }; c.nsv.sel = 0; c.press('exe'); c.nsv.vars.B = 4; c.nsv.solveFor = 'A'; c.nsSolve(); ok('upper-case solver variables', near(c.nsv.vars.A, 3), c.nsv.vars);
   // Spreadsheet, eActivity, Geometry, Setup
   c.press('cpmenu'); c.press('T:5'); type('5'); c.press('exe'); ok('Spreadsheet cell', c.pg('sheet').cells['0,0'] === 5);
   c.press('cpmenu'); c.press('T:2'); type('hi'); c.render(); ok('eActivity typing', c.pg('eact').lines.join('').includes('hi'));

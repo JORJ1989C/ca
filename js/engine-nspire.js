@@ -110,6 +110,7 @@
         case 'un': { const a = ev(n.a); return n.op === '-' ? this.map1(a, (x) => -x) : this.map1(a, (x) => +!x); }
         case 'bin': {
           const a = ev(n.a), b = ev(n.b);
+          if ((typeof a === 'string' || typeof b === 'string') && (n.op === '+' || n.op === '=' || n.op === '≠')) { const S = (v) => (typeof v === 'string' ? v : fmtN(v)); return n.op === '+' ? S(a) + S(b) : +((S(a) === S(b)) === (n.op === '='));; }
           const f = { '+': (x, y) => x + y, '-': (x, y) => x - y, '*': (x, y) => x * y, '/': (x, y) => { if (y === 0) nerr('Division by zero'); return x / y; }, '^': (x, y) => { const r = Math.pow(x, y); if (isNaN(r)) nerr('Non-real result'); return r; },
             '=': (x, y) => +(Math.abs(x - y) < 1e-12 * Math.max(1, Math.abs(x))), '≠': (x, y) => +(Math.abs(x - y) >= 1e-12), '<': (x, y) => +(x < y), '>': (x, y) => +(x > y), '≤': (x, y) => +(x <= y), '≥': (x, y) => +(x >= y),
             and: (x, y) => +(!!x && !!y), or: (x, y) => +(!!x || !!y), xor: (x, y) => +(!!x !== !!y) }[n.op];
@@ -130,6 +131,7 @@
     bind(expr, v, x, local) { const L = new Map(local || []); L.set(v, x); return this.ev(expr, L); }
     call(f, args, local) {
       const ev = (x) => this.ev(x, local), num = (x) => { const v = ev(x); if (typeof v !== 'number') nerr('Argument error'); return v; };
+      if (this.host && this.host.userCall && !this.fns.has(f)) { const r = this.host.userCall(f, args.map(ev)); if (r !== undefined) return r; }
       if (this.fns.has(f)) { const fn = this.fns.get(f); if (args.length !== fn.params.length) nerr('Argument error'); const L = new Map(); fn.params.forEach((p, k) => L.set(p, ev(args[k]))); return this.ev(fn.body, L); }
       const deg = this.angle === 'deg' ? Math.PI / 180 : 1, m = (g) => this.map1(ev(args[0]), g);
       const varOf = (k) => { const a = args[k]; if (!a || a.k !== 'var') nerr('Argument error'); return a.name; };

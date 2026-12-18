@@ -19,7 +19,7 @@
     C('ti-92p', 'TI', 'TI-92 Plus', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 2.09 (from memory)', 'AMS (68k)', 'CAS with a QWERTY keyboard.', 9, 'v200'),
     C('ti-v200', 'TI', 'Voyage 200', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Successor of the TI-92 Plus.', 9, 'v200'),
     // ---------- HP graphing ----------
-    C('hp-prime', 'HP', 'HP Prime (G1 / G2)', 'graphing', 'Color multi-touch, 320×240', '2.4 build 15515 (beta 2.4.15714)', 'HP Prime OS (HP PPL, CAS, Python)', 'Touch screen and CAS. Algebraic, textbook and RPN entry.', 10),
+    C('hp-prime', 'HP', 'HP Prime (G1 / G2)', 'graphing', 'Color multi-touch, 320×240', '2.4 build 15515 (beta 2.4.15714)', 'HP Prime OS (HP PPL, CAS, Python)', 'Touch screen and CAS. Algebraic, textbook and RPN entry.', 10, 'prime'),
     C('hp-50g', 'HP', 'HP 50g', 'graphing', 'Monochrome, 131×80', 'Final ROM (not verified)', 'RPL', 'RPN/RPL programmable, discontinued.', 10, 'hp50'),
     C('hp-48gii', 'HP', 'HP 48gII', 'graphing', 'Monochrome, 131×64', 'Final ROM (not verified)', 'RPL', 'RPL programmable, discontinued.', 10, 'hp48'),
     C('hp-39gii', 'HP', 'HP 39gII / 39gs / 40gs', 'graphing', 'Monochrome', 'Not verified', 'HP classroom OS', 'Older classroom graphers.', 7, 'h39'),

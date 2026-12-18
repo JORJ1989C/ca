@@ -146,3 +146,9 @@
 .dev[data-skin=hp50] .keys button.sg,.dev[data-skin=hp48] .keys button.sg{--k:#ff9a3c;--ki:#111}
 .dev[data-skin=hp50] .keys button.s2,.dev[data-skin=hp48] .keys button.s2{--k:#b48be0;--ki:#111}
 .dev[data-skin=hp50] .keys button b,.dev[data-skin=hp48] .keys button b,.dev[data-skin=hp50] .keys button i,.dev[data-skin=hp48] .keys button i{font-size:8px;letter-spacing:-.2px;max-width:50%;overflow:hidden;white-space:nowrap}
+.dev[data-skin=prime]{--body:#2a2d33;--edge:#121316;--key:#3a3f47;--keyInk:#f4f6fa;--fn:#e9ecf1;--fnInk:#1a1d22;--op:#4a5260;--opInk:#fff;--eq:#2f6fd6;--eqInk:#fff;--mem:#454b55;--memInk:#eee;--clr:#4a5260;--clrInk:#fff;--line:#666;--s2:#5aa9ff;--s2ink:#7cbcff;--lcd:#fff;--lcdInk:#000;width:min(400px,100%);border-radius:18px 18px 40px 40px;background:linear-gradient(180deg,#34383f,#1f2126)}
+.dev[data-skin=prime] .keys .fk{grid-column:span 5;font-size:11px;min-height:28px}
+.dev[data-skin=prime] .keys .nk{grid-column:span 6;min-height:34px}
+.dev[data-skin=prime] .keys{column-gap:6px;row-gap:15px}
+.dev[data-skin=prime] .keys button b{bottom:auto;top:-13px;font-size:8px}
+.dev[data-skin=prime] #pix{cursor:pointer;touch-action:none}

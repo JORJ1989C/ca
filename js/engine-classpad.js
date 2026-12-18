@@ -191,7 +191,7 @@
       const eq = s.eq.text, i = eq.search(/(?<![<>!=])=(?!=)/); if (i < 0) throw new NErr('Enter an equation with =');
       if (!s.solveFor) throw new NErr('No variable to solve for');
       const L = parseN(eq.slice(0, i)), R = parseN(eq.slice(i + 1)), v = s.solveFor;
-      const f = (t) => { const loc = new Map(s.order.map((n) => [n, n === v ? t : s.vars[n]])); try { const a = this.env.ev(L, loc), b = this.env.ev(R, loc); return typeof a === 'number' && typeof b === 'number' ? a - b : NaN; } catch (e) { return NaN; } };
+      const f = (t) => { const loc = new Map(s.order.map((n) => [n.toLowerCase(), n === v ? t : s.vars[n]])); try { const a = this.env.ev(L, loc), b = this.env.ev(R, loc); return typeof a === 'number' && typeof b === 'number' ? a - b : NaN; } catch (e) { return NaN; } };
       const g = s.vars[v] || 0, ok = (q) => isFinite(q);
       let x0 = g, x1 = g === 0 ? 1 : g * 1.1, f0 = f(x0), f1 = f(x1), root = null;
       for (let k = 0; k < 120 && ok(f0) && ok(f1); k++) { if (Math.abs(f1) < 1e-14) break; const d = f1 - f0; if (d === 0) break; const x2 = x1 - f1 * (x1 - x0) / d; x0 = x1; f0 = f1; x1 = x2; f1 = f(x1); }
@@ -449,7 +449,7 @@
       if (g.prompt) { const y = (L.gr ? L.bot : L.mid) - 24; this.rect(0, y, this.W, 24, [245, 247, 250]); this.rect(0, y, this.W, 1, COL.line); this.view(L.top, L.bot, () => this.drawEd(g.prompt.ed, 4, y + 4, this.W - 8, g.prompt.label)); }
     }
     drawTable(y0, y1) {
-      const g = this.gt, p = this.pg('graph'), L = this.live(), cols = [{ n: 'x', f: (x) => x }].concat(L.slice(g.tcol, g.tcol + 2).map((i) => ({ n: 'y' + (i + 1), f: this.fnEval(p, i) })));
+      const g = this.gt, p = this.pg('graph'), L = this.live(), cols = [{ n: 'x', f: (x) => x }].concat(L.slice(g.tcol, g.tcol + 2).map((i) => ({ n: (this.fnPrefix || 'y') + (i + 1), f: this.fnEval(p, i) })));
       const cw = Math.floor(this.W / 3), rh = 20, rows = Math.floor((y1 - y0 - 22) / rh);
       this.rect(0, y0, this.W, 20, COL.bar);
       cols.forEach((c, j) => { this.textAt(j * cw + cw / 2 - c.n.length * 6, y0 + 3, c.n, j ? [200, 40, 50] : COL.ink); if (j) this.rect(j * cw, y0, 1, y1 - y0, COL.line); });
