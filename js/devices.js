@@ -354,5 +354,31 @@
   const k84evo = k84.map((k) => (k[1] === 'apps' ? ['HOME', 'home', 'f', 'ANGLE', 'angle', 'B', 'L:B'] : k));
   D.g84evo = { name: 'G-84E', cls: 'Color graphing calculator with icon home', standsFor: 'ti-84-evo', skin: 'g84evo', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 5, make: () => new Ti84({ w: 320, h: 240, color: true, model: 'evo' }), keys: k84evo, annList: [],
     does: ['Starts on an icon home screen: Calculate, Graph, Y= Editor, Table, Stats, Programs, Finance, Settings (HOME returns to it)'].concat(does84(true)) };
+  /* ---------- Casio-style graphing: 30-column grid (function keys span 5, number keys span 6) ---------- */
+  const fk = (l, c, sub, c2, al, c3) => [l, c, 'f fk', sub, c2, al, c3];
+  const nk = (l, c, cls, sub, c2, al, c3) => [l, c, cls + ' nk', sub, c2, al, c3];
+  const kCasio = [
+    fk('F1', 'f1', 'TRACE', 'trace'), fk('F2', 'f2', 'ZOOM', 'zoom'), fk('F3', 'f3', 'V-WIN', 'vwin'), fk('F4', 'f4', 'SKETCH', 'sketch'), fk('F5', 'f5', 'G-SOLV', 'gsolv'), fk('F6', 'f6', 'G⇔T', 'f6'),
+    ['SHIFT', '2nd', 's2 fk'], fk('OPTN', 'optn'), fk('VARS', 'vars'), fk('MENU', 'menu', 'SET UP', 'setup'), fk('◄', 'left'), fk('►', 'right'),
+    ['ALPHA', 'g', 'sg fk'], fk('x²', 'sq', '√', 'sqrt', 'r', 'L:r'), fk('^', '^', 'ˣ√', 'xrt', 'θ', 'L:θ'), fk('EXIT', 'exit', 'QUIT', 'exit'), fk('▲', 'up'), fk('▼', 'down'),
+    fk('X,θ,T', 'xt', '', '', 'A', 'L:A'), fk('log', 'log', '10ˣ', 'tenx', 'B', 'L:B'), fk('ln', 'ln', 'eˣ', 'ex', 'C', 'L:C'), fk('sin', 'sin', 'sin⁻¹', 'asin', 'D', 'L:D'), fk('cos', 'cos', 'cos⁻¹', 'acos', 'E', 'L:E'), fk('tan', 'tan', 'tan⁻¹', 'atan', 'F', 'L:F'),
+    fk('a b/c', 'frac', '', '', 'G', 'L:G'), fk('F↔D', 'fd', '', '', 'H', 'L:H'), fk('(', '(', '∛', 'cbrt', 'I', 'L:I'), fk(')', ')', 'x⁻¹', 'inv', 'J', 'L:J'), fk(',', ',', '', '', 'K', 'L:K'), fk('→', 'sto', '', '', 'L', 'L:L'),
+    nk('7', '7', 'n', '', '', 'M', 'L:M'), nk('8', '8', 'n', '', '', 'N', 'L:N'), nk('9', '9', 'n', '', '', 'O', 'L:O'), nk('DEL', 'del', 'm', 'INS', 'del'), nk('AC/ON', 'ac', 'c', 'OFF', 'off'),
+    nk('4', '4', 'n', '', '', 'P', 'L:P'), nk('5', '5', 'n', '', '', 'Q', 'L:Q'), nk('6', '6', 'n', '', '', 'R', 'L:R'), nk('×', '*', 'o', '{', '{', 'S', 'L:S'), nk('÷', '/', 'o', '}', '}', 'T', 'L:T'),
+    nk('1', '1', 'n', 'List', 'list', 'U', 'L:U'), nk('2', '2', 'n', 'Mat', 'mat', 'V', 'L:V'), nk('3', '3', 'n', '', '', 'W', 'L:W'), nk('+', '+', 'o', '[', '[', 'X', 'L:X'), nk('−', '-', 'o', ']', ']', 'Y', 'L:Y'),
+    nk('0', '0', 'n', 'i', 'i', 'Z', 'L:Z'), nk('.', '.', 'n', '=', 'eq', '␣', 'space'), nk('×10ˣ', 'ee', 'n', 'π', 'pi'), nk('(−)', 'neg', 'n', 'Ans', 'ans'), nk('EXE', 'exe', 'e'),
+  ];
+  const doesCasio = (color) => [
+    'MAIN MENU of icons' + (color ? ' (color)' : '') + ': arrows + EXE, or press the icon key (1–9, X,θ,T=A, log=B…). MENU returns here; SHIFT MENU is SET UP (angle, Math/Line input)',
+    'RUN-MATRIX: type a calculation, EXE. Results show as fractions in Math mode (S⇔D or F↔D switches to decimal). F1–F5 open MATH, PROB, NUM, HYP and CALC function menus; OPTN has list functions; ↑ recalls earlier entries; Ans is inserted when you start with an operator; → stores to A–Z',
+    'GRAPH: Y1–Y20 (F1 SELECT, F2 DELETE, F6 DRAW). On the graph F1 TRACE, F2 ZOOM (box, in, out, auto, square, original), F3 V-WINDOW (initial, trig, standard), F5 G-SOLV (root, max, min, y-intercept, intersection, Y-CAL, X-CAL, ∫dx with shading), F6 G⇔T',
+    'TABLE: the same functions; F5 SET start/end/step, F6 TABLE',
+    'STATISTICS: List 1–6 editor; F2 CALC → 1-VAR, 2-VAR, REG (ax+b, quadratic, cubic, log, exp, power) with r and r²; COPY puts the fit into Y1, DRAW shows scatter plus curve; F1 GRAPH draws List1 vs List2',
+    'EQUATION: F1 SIMUL (2–6 unknowns), F2 POLY (degree 2–6, complex roots), F3 SOLVER (type an equation with = from SHIFT ., set the other variables, F6 SOLVE; shows Lft and Rgt)',
+    'Errors appear as Syntax / Math / Dimension ERROR boxes: press EXIT',
+    'Coming next round: Program, Recursion, Conic Graphs, Dyna Graph, Financial, Distribution and Python',
+  ];
+  D.cg50 = { name: 'C-G50', cls: 'Color graphing calculator', standsFor: 'casio-cg50', skin: 'cg50', screen: 'pixel', pw: 384, ph: 216, shift: true, cols: 30, make: () => new CasioG({ w: 384, h: 216, color: true, model: 'cg50' }), keys: kCasio, annList: [], does: doesCasio(true) };
+  D.c9750 = { name: 'C-9750', cls: 'Monochrome graphing calculator', standsFor: 'casio-9750g3', skin: 'c9750', screen: 'pixel', pw: 128, ph: 64, shift: true, cols: 30, make: () => new CasioG({ w: 128, h: 64, color: false, model: '9750' }), keys: kCasio, annList: [], does: doesCasio(false) };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

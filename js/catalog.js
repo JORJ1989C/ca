@@ -24,11 +24,11 @@
     C('hp-48gii', 'HP', 'HP 48gII', 'graphing', 'Monochrome, 131×64', 'Final ROM (not verified)', 'RPL', 'RPL programmable, discontinued.', 10),
     C('hp-39gii', 'HP', 'HP 39gII / 39gs / 40gs', 'graphing', 'Monochrome', 'Not verified', 'HP classroom OS', 'Older classroom graphers.', 7),
     // ---------- Casio graphing ----------
-    C('casio-cg50', 'Casio', 'fx-CG50 / GRAPH90+ E', 'graphing', 'Color, 384×216', 'OS 3.81', 'Casio OS + add-ins', '3D graphing, MicroPython. No CAS.', 7),
-    C('casio-cg100', 'Casio', 'fx-CG100 / GRAPH MATH+', 'graphing', 'Color', 'OS 2.10', 'Casio OS (ClassWiz-style)', 'Newest color graphing line.', 7),
-    C('casio-9750g3', 'Casio', 'fx-9750GIII / 9860GIII', 'graphing', 'Monochrome, 128×64', '3.x (not verified)', 'Casio OS', 'Budget graphing with Python.', 7),
-    C('casio-9860g2', 'Casio', 'fx-9860GII / 9750GII / 7400GII', 'graphing', 'Monochrome, 128×64', '2.08 (9860GII)', 'Casio OS', 'Previous generation.', 7),
-    C('casio-cg20', 'Casio', 'fx-CG10 / fx-CG20', 'graphing', 'Color, 384×216', 'Not verified', 'Casio OS', 'Predecessors of the fx-CG50.', 7),
+    C('casio-cg50', 'Casio', 'fx-CG50 / GRAPH90+ E', 'graphing', 'Color, 384×216', 'OS 3.81', 'Casio OS + add-ins', '3D graphing, MicroPython. No CAS.', 7, 'cg50'),
+    C('casio-cg100', 'Casio', 'fx-CG100 / GRAPH MATH+', 'graphing', 'Color', 'OS 2.10', 'Casio OS (ClassWiz-style)', 'Newest color graphing line.', 7, 'cg50'),
+    C('casio-9750g3', 'Casio', 'fx-9750GIII / 9860GIII', 'graphing', 'Monochrome, 128×64', '3.x (not verified)', 'Casio OS', 'Budget graphing with Python.', 7, 'c9750'),
+    C('casio-9860g2', 'Casio', 'fx-9860GII / 9750GII / 7400GII', 'graphing', 'Monochrome, 128×64', '2.08 (9860GII)', 'Casio OS', 'Previous generation.', 7, 'c9750'),
+    C('casio-cg20', 'Casio', 'fx-CG10 / fx-CG20', 'graphing', 'Color, 384×216', 'Not verified', 'Casio OS', 'Predecessors of the fx-CG50.', 7, 'cg50'),
     C('casio-cp400', 'Casio', 'fx-CP400 ClassPad II / fx-CG500', 'graphing', 'Color touch, stylus', 'CAS OS 2.01.7003', 'ClassPad OS', 'Stylus touch panel and CAS.', 9),
     C('casio-cp330', 'Casio', 'ClassPad 330 PLUS', 'graphing', 'Monochrome touch, 160×240', '3.10.7000', 'ClassPad OS', 'Older CAS with stylus.', 9),
     // ---------- scientific ----------
