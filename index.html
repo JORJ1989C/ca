@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator museum</title>
+<meta name="claude:search" content="An in-browser museum of TI, HP and Casio calculators. Visitors browse a catalog of every model with its display, firmware and operating system, and play working calculator simulators with original designs, pressing keys on screen or with the keyboard. The look can be switched between several styles, such as blueprint, amber terminal, Bauhaus and risograph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/museum.css">
+<link rel="stylesheet" href="css/devices.css">
+<style>:root{--bg:#e9e6df;--panel:#f7f5f0;--ink:#16171a;--muted:#5d5f66;--accent:#2346d8;--line:#cfcac0;--wall:#d9d4ca}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--panel:#1d1f24;--ink:#eeece7;--muted:#a2a3a8;--accent:#7f97ff;--line:#30333a;--wall:#0e0f11}}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Calculator museum</h1><p>TI, HP and Casio, from four-function to CAS. Pick an exhibit; playable ones work like the real thing.</p></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Change calculator"><button type="button" id="prev" aria-label="Previous calculator">◄ Prev</button><button type="button" id="next" aria-label="Next calculator">Next ►</button></div>
+    <label for="theme">Style <select id="theme"></select></label>
+    <div class="seg" id="match" role="group" aria-label="Calculator look"><button type="button" data-m="0" aria-pressed="true">Original look</button><button type="button" data-m="1" aria-pressed="false">Match style</button></div>
+  </div>
+</div></header>
+
+<section class="stage" id="stage"><div class="wrap">
+  <div class="mount" id="mount"></div>
+  <article class="plaque" id="plaque" aria-live="polite"></article>
+</div></section>
+
+<section class="collection"><div class="wrap">
+  <h2>The collection</h2>
+  <p id="count" class="kbd"></p>
+  <ol class="phases" id="phases" aria-label="Build phases"></ol>
+  <div class="filters" id="cats" role="group" aria-label="Type"></div>
+  <div class="filters" id="brands" role="group" aria-label="Maker"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<footer><div class="wrap">
+  Every simulator here is an original design running original firmware written for this museum. None of it is TI, HP or Casio software, and the museum isn’t affiliated with them; model names belong to their owners. Alternate styles adapt palettes from <a href="https://github.com/lemomo-ai/lemo-opuscar">Lemo-Opuscar</a> by Lemomo (LemoLab), whose docs are licensed CC BY-NC 4.0.
+</div></footer>
+
+<script src="js/fraction.js"></script>
+<script src="js/lcd.js"></script>
+<script src="js/engine-basic.js"></script>
+<script src="js/engine-ex15.js"></script>
+<script src="js/sci-math.js"></script>
+<script src="js/engine-aos.js"></script>
+<script src="js/engine-eos.js"></script>
+<script src="js/engine-mv.js"></script>
+<script src="js/engine-pro.js"></script>
+<script src="js/engine-casio.js"></script>
+<script src="js/engine-rpn.js"></script>
+<script src="js/fin.js"></script>
+<script src="js/engine-fin.js"></script>
+<script src="js/engine-graph.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/devices.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
