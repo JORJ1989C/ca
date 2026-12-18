@@ -106,7 +106,7 @@
       } else if (dev.screen === 'pixel') {
         calc.shift = shift === 'g' ? 'alpha' : shift ? '2nd' : null; calc.render();
         const cv = $('#pix'), ctx = cv.getContext('2d'), img = ctx.createImageData(dev.pw, dev.ph);
-        if (dev.pw < 200) {   // monochrome: ink pixels over the LCD colour
+        if (dev.pw < 200 || dev.mono) {   // monochrome: ink pixels over the LCD colour
           const ink = cs.getPropertyValue('--lcdInk').trim() || '#1d2416', m = /^#?([0-9a-f]{6})$/i.exec(ink), n = m ? parseInt(m[1], 16) : 0x1d2416;
           for (let i = 0; i < calc.fb.length; i += 4) { const on = calc.fb[i + 3] > 0 && calc.fb[i] + calc.fb[i + 1] + calc.fb[i + 2] < 400; img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = on ? 235 : 14; }
         } else img.data.set(calc.fb);
@@ -201,6 +201,7 @@
   KEYMAP.c9750 = KEYMAP.cg50;
   KEYMAP.ns = { Enter: 'enter', Escape: 'esc', Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'pgprev', PageDown: 'pgnext', F1: 'menu', F2: 'doc', F3: 'var', F4: 'catalog', Home: 'home', F6: 'scratch' };
   KEYMAP.nscx = KEYMAP.nscas = KEYMAP.ns;
+  KEYMAP.t89 = KEYMAP.v200 = Object.assign({}, KEYMAP.ns, { Escape: 'esc', F1: 'f1', F2: 'f2', F3: 'f3', F4: 'f4', F5: 'f5', F6: 'f6', Home: 'home' });
   KEYMAP.h39 = Object.assign({}, KEYMAP.cg50, { h: 'home', m: 'optn' });
   function unitKey(u, e) {      // keyboard → calculator; returns true when used
     if (!u || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -225,7 +226,7 @@
     }
     if (!cmd) return false;
     const btn = u.el.querySelector(`[data-cmd="${CSS.escape(cmd)}"]`);
-    if (!btn && !['onc', 'on', 'ac'].includes(cmd) && !u.calc.ns) return false;
+    if (!btn && !['onc', 'on', 'ac'].includes(cmd) && !u.calc.ns && !u.calc.t89) return false;
     if (btn) { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 90); u.pressedEl = btn; setTimeout(() => { if (u.pressedEl === btn) { u.pressedEl = null; if (u.onChange) u.onChange(); } }, 120); }
     u.press(cmd);
     return true;

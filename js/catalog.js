@@ -15,9 +15,9 @@
     C('ti-nspire-cx2', 'TI', 'TI-Nspire CX II', 'graphing', 'Color, 320×240, touchpad', 'OS 5.4 (check for newer)', 'TI-Nspire OS (documents; TI-BASIC, Lua, Python)', 'Python, 3D graphing, geometry, spreadsheets. No CAS.', 8, 'nscx'),
     C('ti-nspire-cx2-cas', 'TI', 'TI-Nspire CX II CAS', 'graphing', 'Color, 320×240, touchpad', 'OS 5.4', 'TI-Nspire OS with CAS', 'Symbolic algebra. Not allowed on the ACT.', 9, 'nscas'),
     C('ti-nspire-cx', 'TI', 'TI-Nspire CX / CX CAS', 'graphing', 'Color, 320×240', '4.5.x (from memory)', 'TI-Nspire OS', 'The 2011 generation.', 8, 'nscx'),
-    C('ti-89t', 'TI', 'TI-89 Titanium', 'graphing', 'Monochrome, 160×100', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Classic CAS calculator.', 9),
-    C('ti-92p', 'TI', 'TI-92 Plus', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 2.09 (from memory)', 'AMS (68k)', 'CAS with a QWERTY keyboard.', 9),
-    C('ti-v200', 'TI', 'Voyage 200', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Successor of the TI-92 Plus.', 9),
+    C('ti-89t', 'TI', 'TI-89 Titanium', 'graphing', 'Monochrome, 160×100', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Classic CAS calculator.', 9, 't89'),
+    C('ti-92p', 'TI', 'TI-92 Plus', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 2.09 (from memory)', 'AMS (68k)', 'CAS with a QWERTY keyboard.', 9, 'v200'),
+    C('ti-v200', 'TI', 'Voyage 200', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Successor of the TI-92 Plus.', 9, 'v200'),
     // ---------- HP graphing ----------
     C('hp-prime', 'HP', 'HP Prime (G1 / G2)', 'graphing', 'Color multi-touch, 320×240', '2.4 build 15515 (beta 2.4.15714)', 'HP Prime OS (HP PPL, CAS, Python)', 'Touch screen and CAS. Algebraic, textbook and RPN entry.', 10),
     C('hp-50g', 'HP', 'HP 50g', 'graphing', 'Monochrome, 131×80', 'Final ROM (not verified)', 'RPL', 'RPN/RPL programmable, discontinued.', 10),

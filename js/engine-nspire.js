@@ -444,18 +444,21 @@
         this.drawAxes();
         const a = this.gArea();
         // integrals: shade
-        for (const m of p.marks.filter((x) => x.kind === 'int')) { const f = this.fnEval(p, m.fi), [, oy] = this.toPx(0, 0); for (let px = 0; px < this.W; px++) { const x = this.fromPxX(px); if (x < Math.min(m.a, m.b) || x > Math.max(m.a, m.b)) continue; const y = f(x); if (!isFinite(y)) continue; const [, py] = this.toPx(x, y); for (let q = Math.max(a.y0, Math.min(py, oy)); q <= Math.min(a.y0 + a.h - 1, Math.max(py, oy)); q++) if ((px + q) % 3 === 0) this.px(px, q, [150, 170, 255]); } }
+        for (const m of p.marks.filter((x) => x.kind === 'int')) { const f = this.fnEval(p, m.fi), [, oy] = this.toPx(0, 0); for (let px = 0; px < this.W; px++) { const x = this.fromPxX(px); if (x < Math.min(m.a, m.b) || x > Math.max(m.a, m.b)) continue; const y = f(x); if (!isFinite(y)) continue; const [, py] = this.toPx(x, y); for (let q = Math.max(a.y0, Math.min(py, oy)); q <= Math.min(a.y0 + a.h - 1, Math.max(py, oy)); q++) if ((px + q) % 3 === 0) this.px(px, q, this.color ? [150, 170, 255] : this.ink()); } }
         p.fns.forEach((fn, i) => {
           if (!fn || !fn.ast) return; const f = this.fnEval(p, i), col = COLORS[i % COLORS.length]; let prev = null, lastPt = null;
           for (let px = 0; px < this.W; px++) { const x = this.fromPxX(px), y = f(x); if (!isFinite(y)) { prev = null; continue; } const [, py] = this.toPx(x, y); const inA = (yy) => yy >= a.y0 && yy <= a.y0 + a.h - 1; if (prev && (inA(prev[1]) || inA(py)) && Math.abs(py - prev[1]) < a.h * 2) this.line(prev[0], Math.max(a.y0, Math.min(a.y0 + a.h - 2, prev[1])), px, Math.max(a.y0, Math.min(a.y0 + a.h - 2, py)), col, 2); prev = [px, py]; if (py > a.y0 + 10 && py < a.y0 + a.h - 10) lastPt = [px, py]; }
-          if (lastPt) this.sText(Math.min(this.W - 90, lastPt[0] - 80), lastPt[1] - 12, ('f' + (i + 1) + '(x)=' + fn.src).slice(0, 22), col);
+          if (lastPt && !this.t89) this.sText(Math.min(this.W - 90, lastPt[0] - 80), lastPt[1] - 12, ('f' + (i + 1) + '(x)=' + fn.src).slice(0, 22), col);
         });
         for (const m of p.marks) {
           if (m.kind === 'int') { this.sText(6, a.y0 + 4, '∫=' + fmtN(m.val, 6), [20, 40, 160]); continue; }
           const [px, py] = this.toPx(m.x, m.y); this.rect(Math.round(px) - 2, Math.round(py) - 2, 5, 5, [0, 0, 0]);
+          if (this.t89) continue;
           const lab = { zero: 'zero', min: 'min', max: 'max', isct: '', pt: '' }[m.kind];
           this.sText(Math.round(px) + 5, Math.round(py) + 4, (lab ? lab + ' ' : '') + '(' + fmtN(m.x, 4) + ',' + fmtN(m.y, 4) + ')', [0, 0, 0]);
         }
+        const lm = this.t89 && !p.trace && p.marks[p.marks.length - 1];
+        if (lm && lm.kind !== 'int') { const nm = { zero: 'Zero', min: 'Min', max: 'Max', isct: 'Isect', pt: 'Pt' }[lm.kind]; this.rect(0, a.y0 + a.h - 9, this.W, 9, [190, 198, 178]); this.sText(1, a.y0 + a.h - 8, (nm + ' xc:' + fmtN(lm.x, 5) + ' yc:' + fmtN(lm.y, 5)).slice(0, Math.floor(this.W / 6)), [0, 0, 0]); }
         if (p.trace) {
           const f = this.fnEval(p, p.trace.fi), y = f(p.trace.x), [px, py] = this.toPx(p.trace.x, y);
           if (isFinite(y)) { this.rect(Math.round(px) - 3, Math.round(py) - 3, 7, 7, COLORS[p.trace.fi % COLORS.length]); this.rect(Math.round(px) - 1, Math.round(py) - 1, 3, 3, [255, 255, 255]); }
