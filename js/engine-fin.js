@@ -24,7 +24,7 @@
       super();
       this.style = style; this.fix = 2; this.pro = !!opts.pro; this.width = opts.width || 16;
       this.mem = new Array(10).fill(0);
-      this.t = { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0, PY: 12, CY: 12, BGN: false };
+      this.tv = { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0, PY: 12, CY: 12, BGN: false };
       this.cf = { CF0: 0, list: [] }; this.v = { I: 0, RI: 0, P1: 1, P2: 1, SDT: 1.0124, CPN: 0, RDT: 12.3124, RV: 100, basis: 'ACT', freq: 2, YLD: 0, PRI: 0,
         method: 'SL', LIF: 1, M01: 1, DB: 200, CST: 0, SAL: 0, YR: 1, OLD: 0, NEW: 0, PCH: 0, PD: 1, NOM: 0, EFF: 0, ICY: 1, DT1: 1.0124, DT2: 1.0124, DBD: 0, dbasis: 'ACT',
         SEL: 0, MAR: 0, MU: 0, FC: 0, VC: 0, P: 0, PFT: 0, Q: 0, DYS: 0, SI: 0, SFV: 0, smplBasis: 365, TOTAL: 0, PART: 0, PT: 0, PRICE: 0, MC: 0, MP: 0, chain: true, dfmt: 'US' };
@@ -34,7 +34,7 @@
     }
     /* ------------- worksheet table ------------- */
     wsDef(id) {
-      const T = this.t, V = this.v, me = this;
+      const T = this.tv, V = this.v, me = this;
       const tv = (k, label) => ({ k, label, type: 'in', get: () => T[k], set: (x) => { T[k] = x; }, cpt: () => { T[k] = F.tvm(k, T); return T[k]; } });
       const vv = (k, label, type = 'in', cpt) => ({ k, label, type, get: () => V[k], set: (x) => { V[k] = x; }, cpt });
       const out = (k, label, f) => ({ k, label, type: 'out', get: () => { try { return f(); } catch (e) { return NaN; } } });
@@ -107,7 +107,7 @@
       const tvmKeys = ['N', 'IY', 'PV', 'PMT', 'FV'];
       if (k === 'cpt') { if (this.ws && this.style !== 'menu') return this.wsKey('cpt'); this.cpt = true; return; }
       if (k === 'quit') { this.ws = null; this.cpt = false; this.label = null; return; }
-      if (k === 'clrtvm') { Object.assign(this.t, { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0 }); this.label = null; return; }
+      if (k === 'clrtvm') { Object.assign(this.tv, { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0 }); this.label = null; return; }
       if (k === 'clrwork') { if (this.ws) this.clearWs(this.ws.id); return; }
       if (k.startsWith('ws:')) { this.openWs(k.slice(3)); return; }
       if (k === 'back') { if (this.entry) { const e = this.entry; if (e.exp !== null) e.exp = e.exp.slice(0, -1) || null; else e.buf = e.buf.slice(0, -1); if (!e.buf && e.exp === null) { this.entry = null; this.x = 0; } } return; }
@@ -115,9 +115,9 @@
       if (k === 'reset') { const fresh = new this.constructor(this.style, { pro: this.pro, width: this.width }); Object.assign(this, fresh); return; }
       if (k === 'main' && this.style === 'menu') { this.menuPath = ['MAIN']; this.page = 0; return; }
       if (k === 'enter' && this.style === 'menu') { const top = this.menuPath[this.menuPath.length - 1]; if (top === 'SUM') { this.soft(0); return; } }
-      if (k === 'xpy') { this.commit(); this.setX(num(this.x) * this.t.PY); return; }       // ×P/Y
-      if (k === 'divpy') { this.commit(); this.setX(num(this.x) / this.t.PY); return; }
-      if (k === 'bgnTog') { this.t.BGN = !this.t.BGN; return; }
+      if (k === 'xpy') { this.commit(); this.setX(num(this.x) * this.tv.PY); return; }       // ×P/Y
+      if (k === 'divpy') { this.commit(); this.setX(num(this.x) / this.tv.PY); return; }
+      if (k === 'bgnTog') { this.tv.BGN = !this.tv.BGN; return; }
       if (tvmKeys.includes(k) && !this.ws) return this.tvmKey(k);
       if (this.ws && ['up', 'down', '=', 'enter', 'set', 'ins', 'del'].includes(k)) return this.wsKey(k);
       if (/^[0-9.]$/.test(k) || k === 'neg' || k === 'ee') { this.label = null; this.lastFin = false; }
@@ -141,9 +141,9 @@
       const computeNow = this.style === 'ba' ? this.cpt : (!this.entry && this.lastFin);
       if (computeNow) {
         this.cpt = false; this.commit();
-        const r = F.tvm(k, this.t); this.t[k] = r; this.setX(r); this.label = { text: L, star: true };
+        const r = F.tvm(k, this.tv); this.tv[k] = r; this.setX(r); this.label = { text: L, star: true };
       } else {
-        const { v } = this.entryOrX(); this.t[k] = v; this.label = { text: L, star: false }; this.setX(v);
+        const { v } = this.entryOrX(); this.tv[k] = v; this.label = { text: L, star: false }; this.setX(v);
       }
       this.lastFin = true;
     }
@@ -235,7 +235,7 @@
     display() {
       if (!this.power) return { off: true, lines: [], ann: [] };
       const ann = [];
-      if (this.t.BGN) ann.push('BGN');
+      if (this.tv.BGN) ann.push('BGN');
       if (this.cpt) ann.push('CPT');
       if (this.angle === 'RAD') ann.push('RAD');
       const W = this.width;

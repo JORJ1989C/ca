@@ -53,3 +53,9 @@ Pyodide 314.0.8 (Python), with their licenses in `vendor/LICENSES.txt`. The page
 local copies when they are present and falls back to cdn.jsdelivr.net when they are not, so the
 museum runs fully offline when served from this repository (for example with
 `python3 -m http.server`).
+
+## Whole-museum sweep
+
+`test/sweep.py` (Playwright + Chrome, with `python3 -m http.server 8765` running in the repo)
+opens every exhibit in a fresh page, presses 400 random keys from a fixed seed plus typed input,
+and reports uncaught errors or blank screens.

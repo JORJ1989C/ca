@@ -62,7 +62,7 @@
       try {
         const ins = this.assemble(k);
         if (ins) this.exec(ins, false);
-      } catch (e) { if (e instanceof RpnError || e instanceof M.SciError) { this.err = e.message === 'Error' ? 'Error 0' : e.message; this.running = false; } else throw e; }
+      } catch (e) { if (e instanceof RpnError || e instanceof M.SciError || (e && e.constructor && e.constructor.name === 'FinError')) { this.err = e.message === 'Error' ? 'Error 0' : e.message; this.running = false; } else throw e; }
     }
     /* collects prefix + argument keys into one instruction */
     assemble(k) {

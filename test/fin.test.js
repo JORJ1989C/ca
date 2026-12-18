@@ -37,4 +37,10 @@ c = h('7 0 0 0 chs cf0 3 0 0 0 cfj 5 0 0 0 cfj 4 nj 4 0 0 0 cfj 2 0 i npv');
 ok(c, c.display().text, '7,625.99'.replace(',', '') , '12C NPV');
 c = h('2 0 enter 5 0 pctt');
 ok(c, c.display().text, '250.00', '%T');
+// regression: clearing must not wipe the TVM registers (the AOS t register shared a name with them)
+c = new FinCalc('ba'); c.press('5'); c.press('FV'); c.clearAll(); c.press('3'); c.press('N');
+ok(c, String(c.tv.N), '3', 'TVM still works after clear'); ok(c, String(c.tv.FV), '5', 'TVM values kept after clear');
+c = new FinCalc('ba'); c.press('2'); c.press('xy'); c.press('7'); c.press('FV'); ok(c, String(c.tv.FV), '7', 'x↔y does not touch TVM');
+// regression: %T with a zero base shows Error 5 on the display instead of throwing
+c = h('0 enter 5 pctt'); ok(c, c.err, 'Error 5', '12C %T of zero shows Error 5');
 console.log(`${n - fails}/${n} financial tests passed`); process.exit(fails ? 1 : 0);
