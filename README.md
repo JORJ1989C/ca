@@ -15,7 +15,7 @@ Use **Prev / Next** at the top to step through the exhibits, and the **Style** m
 
 ## 3D hall
 
-**Walk the 3D hall** opens a walkable room (three.js, loaded from jsDelivr) with every exhibit on its own desk. Each playable calculator runs the same firmware as the main page; its face is painted live from the 2D calculator onto a texture.
+The page opens in a walkable 3D hall (**Exit to 2D view** returns to the classic page; **Walk the 3D hall** goes back in). It is a room (three.js, loaded from jsDelivr) with every exhibit on its own desk: classic, mid-century, lab bench, drafting table, museum plinth, café, executive and standing desks, dressed with lamps, plants, books, globes, slide rules and more, all chosen from a seed so each desk looks the same on every visit. Each playable calculator runs the same firmware as the main page; its face is painted live from the 2D calculator onto a texture.
 
 - Keyboard and mouse: WASD or arrows to walk, Shift to run, click to look with the mouse. Aim at a calculator: **E** picks it up, a click presses the key under the dot. While holding it, click its keys or type, wheel zooms, **Tab** puts it down.
 - Gamepad: left stick walks, right stick looks, **A** picks up. While holding: D-pad or left stick chooses a key, **A** presses, **X** 2nd/SHIFT/f, **Y** ALPHA/g, LT/RT zoom, right stick tilts, **B** puts it down, Start exits.

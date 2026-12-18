@@ -4,6 +4,7 @@
    Walk with WASD/arrows + mouse, touch, or a gamepad; pick a calculator up and use it. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { seeded, deskStyle, makeDesk, dressDesk, rugFor, lectern } from './hall-desks.js';
 
 const M = window.Museum;
 const PX = 0.00027;                 // metres per CSS pixel of the 2D calculator
@@ -240,9 +241,7 @@ async function build() {
   sun.shadow.bias = -0.0006; scene.add(sun, sun.target);
 
   // desks
-  const topMat = new THREE.MeshStandardMaterial({ map: texFrom(woodCanvas('#8a5a36', 'rgba(40,20,5,.5)')), roughness: 0.55 });
   const legMat = new THREE.MeshStandardMaterial({ color: '#2b2d31', roughness: 0.4, metalness: 0.5 });
-  const topGeo = new THREE.BoxGeometry(1.15, 0.045, 0.7), legGeo = new THREE.BoxGeometry(0.045, DESK_H - 0.045, 0.045);
   const plateGeo = new THREE.PlaneGeometry(0.42, 0.105);
   const coverMat = new THREE.MeshStandardMaterial({ color: '#7d828c', roughness: 0.9 });
   const stage = $('#hallStage');
@@ -254,18 +253,25 @@ async function build() {
       b.position.set(0, 3.15, p.z); scene.add(b);
       continue;
     }
-    const desk = new THREE.Group(); desk.position.set(p.x, 0, p.z);
-    const top = new THREE.Mesh(topGeo, topMat); top.position.y = DESK_H - 0.0225; top.castShadow = top.receiveShadow = true; desk.add(top);
-    for (const [lx, lz] of [[-0.52, -0.3], [0.52, -0.3], [-0.52, 0.3], [0.52, 0.3]]) { const l = new THREE.Mesh(legGeo, legMat); l.position.set(lx, (DESK_H - 0.045) / 2, lz); l.castShadow = true; desk.add(l); }
+    const rng = seeded(p.ex.id), Dk = makeDesk(deskStyle(p.ex, rng), rng);
+    const desk = Dk.g; desk.position.set(p.x, 0, p.z); desk.rotation.y = (rng() - 0.5) * 0.08;
+    dressDesk(Dk, rng);
+    if (rng() < 0.4) desk.add(rugFor(rng, p.ex.cat));
     const playable = !!(p.ex.sim && DEVICES[p.ex.sim]);
-    const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: texFrom(plateCanvas(p.ex, playable)), roughness: 0.6 }));
-    plate.position.set(0, DESK_H + 0.035, 0.29); plate.rotation.x = -Math.PI / 3.2; desk.add(plate);
-    const pb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.03), legMat); pb.position.set(0, DESK_H + 0.025, 0.305); pb.rotation.x = -Math.PI / 3.2 + Math.PI / 2; desk.add(pb);
-    scene.add(desk);
-    H.desks.push({ x: p.x, z: p.z });
+    const plateMat = new THREE.MeshStandardMaterial({ map: texFrom(plateCanvas(p.ex, playable)), roughness: 0.6 });
+    if (Dk.plate === 'lectern') { const l = lectern(plateMat); l.position.set(0, 0, Dk.hz + 0.2); desk.add(l); Dk.hz += 0.22; }
+    else {
+      const plate = new THREE.Mesh(plateGeo, plateMat); plate.position.set(0, Dk.top + 0.035, Dk.front - 0.06); plate.rotation.x = -Math.PI / 3.2; desk.add(plate);
+      const pb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.03), legMat); pb.position.set(0, Dk.top + 0.025, Dk.front - 0.045); pb.rotation.x = -Math.PI / 3.2 + Math.PI / 2; desk.add(pb);
+    }
+    desk.traverse((o) => { if (o.isMesh && o.material && !o.material.transparent && o.geometry.type !== 'PlaneGeometry') { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(desk); desk.updateMatrixWorld(true);
+    H.desks.push({ x: p.x, z: p.z, hx: Dk.hx, hz: Dk.hz, style: Dk.style, id: p.ex.id });
+    // where the calculator sits, in world space
+    const seat = new THREE.Vector3(Dk.calc[0], Dk.top, Dk.calc[1]).applyMatrix4(desk.matrixWorld);
     if (!playable) {
       const cover = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.03, 0.19, 3, 0.008), coverMat);
-      cover.position.set(p.x, DESK_H + 0.015, p.z - 0.05); cover.castShadow = true; scene.add(cover);
+      cover.position.copy(seat).add(new THREE.Vector3(0, 0.015, 0)); cover.rotation.y = desk.rotation.y; cover.castShadow = true; scene.add(cover);
       continue;
     }
     const slot = document.createElement('div'); slot.className = 'slot'; stage.appendChild(slot);
@@ -281,11 +287,19 @@ async function build() {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: u.face.tex, transparent: true, alphaTest: 0.4, roughness: 0.42, metalness: 0 }));
     face.position.z = d / 2 + 0.0004; u.face.mesh = face;
     group.add(body, face);
-    const TILT = 0.5;   // display stand: the face leans back toward the visitor
-    group.rotation.x = -Math.PI / 2 + TILT;
-    group.position.set(p.x, DESK_H + (h / 2) * Math.sin(TILT) + (d / 2) * Math.cos(TILT) + 0.004, p.z - 0.06);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, (h / 2) * Math.sin(TILT) * 1.6, 0.03), legMat);
-    stand.position.set(p.x, DESK_H + (h / 2) * Math.sin(TILT) * 0.8, p.z - 0.06 - (h / 2) * Math.cos(TILT) * 0.55); stand.castShadow = true; scene.add(stand);
+    if (Dk.tilt) {       // lies on the tilted drafting board
+      const t = Dk.tilt, n = new THREE.Vector3(0, Math.cos(t), Math.sin(t));
+      group.rotation.set(-Math.PI / 2 + t, desk.rotation.y, 0, 'YXZ');
+      group.position.copy(new THREE.Vector3(Dk.calc[0], Dk.top, Dk.calc[1]).add(n.multiplyScalar(Dk.boardT / 2 + d / 2 + 0.001)).applyMatrix4(desk.matrixWorld));
+    } else {
+      const TILT = 0.5;   // display stand: the face leans back toward the visitor
+      group.rotation.set(-Math.PI / 2 + TILT, desk.rotation.y, 0, 'YXZ');
+      const back = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), desk.rotation.y);
+      group.position.copy(seat).add(new THREE.Vector3(0, (h / 2) * Math.sin(TILT) + (d / 2) * Math.cos(TILT) + 0.004, 0));
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, (h / 2) * Math.sin(TILT) * 1.6, 0.03), legMat);
+      stand.position.copy(seat).add(new THREE.Vector3(0, (h / 2) * Math.sin(TILT) * 0.8, 0)).add(back.multiplyScalar((h / 2) * Math.cos(TILT) * 0.55));
+      stand.rotation.y = desk.rotation.y; stand.castShadow = true; scene.add(stand);
+    }
     scene.add(group);
     u.group = group; u.size = [w, h, d]; u.home = { pos: group.position.clone(), quat: group.quaternion.clone() };
     body.userData.unit = face.userData.unit = u; face.userData.face = true;
@@ -372,7 +386,12 @@ function rayFrom(cx, cy) { const r = $('#hallCanvas').getBoundingClientRect(); r
 function first(objs) { const hits = ray.intersectObjects(objs, false); const h = hits[0]; return h ? { u: h.object.userData.unit, uv: h.object.userData.face ? h.uv : null, dist: h.distance } : null; }
 function rayAny(cx, cy) { rayFrom(cx, cy); return first(H.pickables); }
 function rayFace(cx, cy) { if (!H.held) return null; rayFrom(cx, cy); const h = first([H.held.face.mesh]); return h && h.uv ? h : null; }
-function pressAt(u, uv) { const b = buttonAt(u, ...uvToClient(u, uv)); if (b) clickKey(u, b); }
+function pressAt(u, uv) {
+  const [cx, cy] = uvToClient(u, uv), b = buttonAt(u, cx, cy);
+  if (b) return clickKey(u, b);
+  const pix = u.el.querySelector('#pix');
+  if (pix && u.calc.pointer) { const r = pix.getBoundingClientRect(); if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) { const fx = (cx - r.left) * u.D.pw / r.width, fy = (cy - r.top) * u.D.ph / r.height; if (u.calc.pointer('down', fx, fy)) { u.calc.pointer('up', fx, fy); u.draw(); } } }
+}
 function clickKey(u, b) {
   u.click(b); u.pressedEl = b; u.dirty = true;
   clearTimeout(u.pressT); u.pressT = setTimeout(() => { u.pressedEl = null; u.dirty = true; }, 130);
@@ -470,7 +489,7 @@ function collide(p) {
   const b = H.bounds;
   p.x = Math.max(b.x0, Math.min(b.x1, p.x)); p.z = Math.max(b.z0, Math.min(b.z1, p.z));
   for (const d of H.desks) {
-    const hx = 0.575 + 0.28, hz = 0.35 + 0.28, dx = p.x - d.x, dz = p.z - d.z;
+    const hx = d.hx + 0.28, hz = d.hz + 0.28, dx = p.x - d.x, dz = p.z - d.z;
     if (Math.abs(dx) < hx && Math.abs(dz) < hz) { const px = hx - Math.abs(dx), pz = hz - Math.abs(dz); if (px < pz) p.x = d.x + Math.sign(dx || 1) * hx; else p.z = d.z + Math.sign(dz || 1) * hz; }
   }
 }

@@ -7,8 +7,8 @@
   };
   const PHASES = [
     ['Basic & elementary', 'Complete'], ['TI scientific', 'Complete'], ['Casio & HP scientific', 'Complete'],
-    ['Financial', 'Complete'], ['TI-84 core', 'Complete'], ['TI-84 programming & apps', 'Next'],
-    ['Casio & HP graphing', 'Planned'], ['TI-Nspire CX II', 'Planned'], ['CAS models', 'Planned'], ['HP Prime & RPL', 'Planned']
+    ['Financial', 'Complete'], ['TI-84 core', 'Complete'], ['TI-84 programming & apps', 'Complete'],
+    ['Casio & HP graphing', 'Next'], ['TI-Nspire CX II', 'Planned'], ['CAS models', 'Planned'], ['HP Prime & RPL', 'Planned']
   ];
   const CATS = [['all', 'All'], ['graphing', 'Graphing'], ['scientific', 'Scientific'], ['financial', 'Financial'], ['basic', 'Basic & elementary']];
   const BRANDS = [['all', 'All makers'], ['TI', 'TI'], ['HP', 'HP'], ['Casio', 'Casio'], ['play', 'Playable now']];
@@ -77,6 +77,15 @@
       if (b.dataset.cmd) { const c = u.shift === 'g' ? (b.dataset.cmd3 || b.dataset.cmd) : u.shift ? (b.dataset.cmd2 || b.dataset.cmd) : b.dataset.cmd; u.shift = false; u.press(c); }
     };
     el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) u.click(b); });
+    const pix = q('#pix');
+    if (pix) {      // mouse / touch on the screen (Cabri Jr)
+      let down = false;
+      const fbXY = (e) => { const r = pix.getBoundingClientRect(); return [(e.clientX - r.left) * D.pw / r.width, (e.clientY - r.top) * D.ph / r.height]; };
+      pix.addEventListener('pointerdown', (e) => { if (calc.pointer && calc.pointer('down', ...fbXY(e))) { down = true; try { pix.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } e.preventDefault(); u.draw(); } });
+      pix.addEventListener('pointermove', (e) => { if (down && calc.pointer('move', ...fbXY(e))) u.draw(); });
+      const up = (e) => { if (down) { down = false; calc.pointer('up', ...fbXY(e)); u.draw(); } };
+      pix.addEventListener('pointerup', up); pix.addEventListener('pointercancel', up);
+    }
     const pump = () => { if (!calc.tick) { u.ticking = false; return; } const more = calc.tick(); u.draw(); if (more) requestAnimationFrame(pump); else u.ticking = false; };
     u.press = (cmd) => {
       calc.press(cmd); u.draw();
@@ -276,7 +285,7 @@
     if (location.hash === '#' + c.dataset.id) showExhibit(c.dataset.id); else location.hash = c.dataset.id;
     document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class="${i === 5 ? 'now' : ''}"><b>${i + 1}. ${n}</b>${s}</li>`).join('');
+  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class="${i === 6 ? 'now' : ''}"><b>${i + 1}. ${n}</b>${s}</li>`).join('');
 
   addEventListener('claude:export', (e) => e.detail.setRows('#grid', CATALOG.map((x) => ({ Maker: x.brand, Model: x.model, Type: catName(x.cat), Display: x.display, Firmware: x.fw, 'Operating system': x.os, Notes: x.notes, Simulator: x.sim ? 'Playable' : 'Phase ' + x.phase }))));
 
@@ -300,13 +309,18 @@
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-  window.Museum = Object.assign(window.Museum || {}, { makeUnit, unitKey, catName, PHASES, esc });
-  $('#hallBtn').addEventListener('click', async () => {
+  window.Museum = Object.assign(window.Museum || {}, { makeUnit, unitKey, catName, PHASES, esc, stageUnit: () => U });
+  async function enterHall(auto) {
     const b = $('#hallBtn'); b.disabled = true; const t = b.textContent; b.textContent = 'Opening hall…';
     try { const m = await import('./hall.js'); await m.openHall(); }
-    catch (err) { console.error(err); alert('The 3D hall could not start: ' + (err && err.message ? err.message : err)); }
+    catch (err) {
+      console.error(err);
+      const h = $('#hall'); if (h) h.hidden = true; window.Museum.hallOpen = false; document.documentElement.style.overflow = '';
+      if (!auto) alert('The 3D hall could not start: ' + (err && err.message ? err.message : err));
+    }
     finally { b.disabled = false; b.textContent = t; }
-  });
+  }
+  $('#hallBtn').addEventListener('click', () => enterHall(false));
   function start(saved) {
     S = Object.assign(S, saved || {});
     if (!THEMES.find((t) => t.id === S.theme)) S.theme = 'museum';
@@ -318,5 +332,5 @@
     applyTheme();
   }
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (CATALOG.some((x) => x.id === h)) showExhibit(h); });
-  hot?.ready ? hot.ready((d) => start(d)) : start(hot?.data);
+  hot?.ready ? hot.ready((d) => { start(d); enterHall(true); }) : (start(hot?.data), enterHall(true));
 }
