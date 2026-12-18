@@ -15,11 +15,16 @@ Use **Prev / Next** at the top to step through the exhibits, and the **Style** m
 
 ## Tests
 
-The calculator engines are plain JavaScript and run under Node:
+The calculator engines are plain JavaScript and run under Node. `npm install` fetches the Python runtime used by the Python app tests (they are skipped without it):
 
 ```sh
-for f in test/*.test.js; do node "$f"; done
+npm install
+npm test
 ```
+
+## Python app
+
+The color TI-84-style exhibits include a Python app that runs real CPython in the browser via [Pyodide](https://pyodide.org), loaded from jsDelivr on first use. TI's `ti_system`, `ti_plotlib`, `ti_draw` and `ce_turtl` modules are re-created from their documented behavior.
 
 ## Credits
 

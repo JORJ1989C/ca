@@ -4,7 +4,7 @@
   const D = {};
   const n = (d) => [d, d, 'n'];
   D.b8 = {
-    name: 'Museum B-8', cls: 'School four-function, 8 digits', standsFor: 'ti-108',
+    name: 'B-8', cls: 'School four-function, 8 digits', standsFor: 'ti-108',
     skin: 'b8', screen: 'seg', digits: 8, annList: ['M', 'E'], solar: true,
     make: () => new BasicCalc({ style: 'ti', digits: 8 }), cols: 4,
     keys: [['ON/C', 'onc', 'c'], ['MRC', 'mrc', 'm'], ['M−', 'mminus', 'm'], ['M+', 'mplus', 'm'],
@@ -14,7 +14,7 @@
     does: ['Chained arithmetic with immediate execution', 'Repeat “=” repeats the last operation (5 + 2 = = =)', '“×  =” squares the display', 'Percent: add-on, discount, of, ratio', 'Square root and sign change', 'Memory: M+, M−, MRC (press twice to clear)', 'ON/C clears the entry, then everything', '8-digit overflow locks with E']
   };
   D.sv8 = {
-    name: 'Museum SV-8', cls: 'Big-display four-function, 8 digits', standsFor: 'ti-1795',
+    name: 'SV-8', cls: 'Big-display four-function, 8 digits', standsFor: 'ti-1795',
     skin: 'sv8', screen: 'seg', digits: 8, annList: ['M', 'E'], solar: true, big: true,
     make: () => new BasicCalc({ style: 'ti', digits: 8 }), cols: 5,
     keys: [['MC', 'mc', 'm'], ['MR', 'mr', 'm'], ['M−', 'mminus', 'm'], ['M+', 'mplus', 'm'], ['ON/AC', 'onac', 'c'],
@@ -25,7 +25,7 @@
     does: ['Everything the B-8 does', 'Separate MC / MR memory keys', 'Backspace (▸) corrects the last digit', 'CE/C clears the entry, then everything; ON/AC clears all']
   };
   D.c8 = {
-    name: 'Museum P-8', cls: 'Pocket four-function with constants, 8 digits', standsFor: 'casio-hs8va',
+    name: 'P-8', cls: 'Pocket four-function with constants, 8 digits', standsFor: 'casio-hs8va',
     skin: 'c8', screen: 'seg', digits: 8, annList: ['M', 'E', 'K', '+', '−', '×', '÷'], solar: true,
     make: () => new BasicCalc({ style: 'casio', digits: 8 }), cols: 5, mini: [['OFF', 'off']],
     keys: [['√', 'sqrt', 'f'], ['%', '%', 'f'], ['MRC', 'mrc', 'm'], ['M−', 'mminus', 'm'], ['M+', 'mplus', 'm'],
@@ -36,7 +36,7 @@
     does: ['Constant calculation: press an operator twice (K shows)', '  × constant is the first number: 2 × × 3 = 4 = → 8', '  + − ÷ constant is the second number: 10 + + 3 = 7 = → 10', 'Percent, √, sign change', 'Memory M+, M−, MRC', 'AC clears all, C clears the entry or an error', 'OFF key; AC turns it back on']
   };
   D.d12 = {
-    name: 'Museum D-12', cls: 'Desktop business calculator, 12 digits', standsFor: 'hp-officecalc',
+    name: 'D-12', cls: 'Desktop business calculator, 12 digits', standsFor: 'hp-officecalc',
     skin: 'd12', screen: 'seg', digits: 12, triads: true, solar: true, desk: true,
     annList: ['M', 'E', 'GT', 'SET', 'RATE', 'TAX+', 'TAX-', 'TAX', 'COST', 'SELL', 'MAR', '%'],
     make: () => new BasicCalc({ style: 'desk', digits: 12, taxRate: 8 }), cols: 5,
@@ -52,7 +52,7 @@
     does: ['Grand total: every “=” adds to GT; GT twice clears it', 'Markup: cost MU margin% = (100 MU 20 = → 125)', 'Tax: SET, type a rate, RATE stores it (starts at 8%); TAX+ / TAX−; press again to see the tax', 'Cost / sell / margin: enter two (e.g. 80 COST, 20 MAR), press the third', 'Decimal switch F/4/3/2/0 and ADD₂ (adding-machine cents)', 'Rounding switch: up, 5/4, down', '00 key, backspace, 12-digit display with thousands marks']
   };
   D.ex15 = {
-    name: 'Museum EX-2', cls: 'Elementary two-line explorer', standsFor: 'ti-15',
+    name: 'EX-2', cls: 'Elementary two-line explorer', standsFor: 'ti-15',
     skin: 'ex15', screen: 'dots', cols: 5, lines: 2, chars: 11, solar: true,
     annList: ['?', 'ƒ', 'Fix', 'STO', 'M', 'Op1', 'Op2', 'Auto', 'n/d', 'N/D', 'Int÷', 'Simp', 'MODE', 'FRAC'],
     make: () => new Ex15(),
@@ -84,7 +84,7 @@
   };
   /* key: [label, cmd, classes, 2nd label, 2nd cmd] */
   D.s30xa = {
-    name: 'Museum S-1', cls: 'One-line scientific, AOS entry', standsFor: 'ti-30xa',
+    name: 'S-1', cls: 'One-line scientific, AOS entry', standsFor: 'ti-30xa',
     skin: 's30xa', screen: 'seg', digits: 10, expField: true, solar: false, shift: true,
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'GRAD', 'FIX', 'SCI', 'ENG', 'M', 'K', 'STAT', '( )'],
     make: () => new Aos(), cols: 5,
@@ -107,7 +107,7 @@
       'Keyboard: digits, + − * /, Enter =, Esc ON/C, ( ), ^ for yˣ, s/c/t for sin/cos/tan, l for log, Shift-2 for 2nd']
   };
   D.s30x2 = {
-    name: 'Museum S-2', cls: 'Two-line scientific, EOS entry', standsFor: 'ti-30x-iis',
+    name: 'S-2', cls: 'Two-line scientific, EOS entry', standsFor: 'ti-30x-iis',
     skin: 's30x2', screen: 'mixed', digits: 10, chars: 11, expField: true, solar: true, shift: true,
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'GRAD', 'FIX', 'SCI', 'ENG', 'K', 'STAT', 'M'],
     make: () => new Eos(), cols: 5,
@@ -144,7 +144,7 @@
     'DATA: lists L1–L3 in an editor; STAT: 1-Var (n, x̄, Sx, σx, Σx, Σx², min, Q1, median, Q3, max) and 2-Var (r, a, b) with FRQ list',
     'TABLE: enter f(x), Start and Step, then scroll x and f(x)'];
   D.mv4 = {
-    name: 'Museum M-4', cls: 'Four-line MultiView scientific', standsFor: 'ti-30xs',
+    name: 'M-4', cls: 'Four-line MultiView scientific', standsFor: 'ti-30xs',
     skin: 'mv4', screen: 'dots4', chars: 16, solar: true, shift: true,
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'FIX', 'SCI', 'ENG', 'K'],
     make: () => new Mv(), cols: 5,
@@ -155,7 +155,7 @@
     does: MVDOES
   };
   D.pro36 = {
-    name: 'Museum P-36', cls: 'Advanced four-line scientific', standsFor: 'ti-36x-pro',
+    name: 'P-36', cls: 'Advanced four-line scientific', standsFor: 'ti-36x-pro',
     skin: 'pro36', screen: 'dots4', chars: 16, solar: true, shift: true,
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'GRAD', 'FIX', 'SCI', 'ENG', 'K', 'i', '∠', 'HEX', 'BIN', 'OCT'],
     make: () => new Pro(), cols: 5,
@@ -200,16 +200,16 @@
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'GRAD', 'FIX', 'SCI', 'ENG', 'M', 'STAT'].concat(o.adv ? ['i', '∠', 'HEX', 'BIN', 'OCT'] : []),
     make: () => new Eng(), cols: 5, keys: casioKeys(o), does: casioDoes(o)
   }, extra);
-  D.c991 = mk('Museum C-991', 'Advanced natural-display scientific', 'casio-991cw', 'c991', CasioPro, { adv: true });
-  D.c991ex = mk('Museum C-991X', 'Advanced natural-display scientific', 'casio-991ex', 'c991ex', CasioPro, { adv: true });
-  D.c115 = mk('Museum C-115', 'Advanced natural-display scientific', 'casio-115es', 'c115', CasioPro, { adv: true });
-  D.c82 = mk('Museum C-82', 'Entry natural-display scientific', 'casio-82cw', 'c82', CasioMv, { mid: true });
-  D.c82ms = mk('Museum C-82M', 'Two-line scientific', 'casio-82ms', 'c82ms', CasioEos, { eos: true });
-  D.c5800 = mk('Museum C-5800', 'Programmable scientific (calculations)', 'casio-5800p', 'c5800', CasioPro, { adv: true });
-  D.h300 = mk('Museum H-300', 'Natural-display scientific', 'hp-300s', 'h300', CasioPro, { adv: true });
-  D.h10 = mk('Museum H-10', 'Two-line scientific', 'hp-10s', 'h10', CasioEos, { eos: true });
+  D.c991 = mk('C-991', 'Advanced natural-display scientific', 'casio-991cw', 'c991', CasioPro, { adv: true });
+  D.c991ex = mk('C-991X', 'Advanced natural-display scientific', 'casio-991ex', 'c991ex', CasioPro, { adv: true });
+  D.c115 = mk('C-115', 'Advanced natural-display scientific', 'casio-115es', 'c115', CasioPro, { adv: true });
+  D.c82 = mk('C-82', 'Entry natural-display scientific', 'casio-82cw', 'c82', CasioMv, { mid: true });
+  D.c82ms = mk('C-82M', 'Two-line scientific', 'casio-82ms', 'c82ms', CasioEos, { eos: true });
+  D.c5800 = mk('C-5800', 'Programmable scientific (calculations)', 'casio-5800p', 'c5800', CasioPro, { adv: true });
+  D.h300 = mk('H-300', 'Natural-display scientific', 'hp-300s', 'h300', CasioPro, { adv: true });
+  D.h10 = mk('H-10', 'Two-line scientific', 'hp-10s', 'h10', CasioEos, { eos: true });
   D.c260 = {
-    name: 'Museum C-260', cls: 'One-line solar scientific', standsFor: 'casio-260', skin: 'c260', screen: 'seg', digits: 10, expField: true, solar: true, shift: true,
+    name: 'C-260', cls: 'One-line solar scientific', standsFor: 'casio-260', skin: 'c260', screen: 'seg', digits: 10, expField: true, solar: true, shift: true,
     annList: ['2nd', 'HYP', 'DEG', 'RAD', 'GRAD', 'FIX', 'SCI', 'M', 'STAT', '( )'], make: () => new Aos(), cols: 5,
     keys: [['SHIFT', '2nd', 's2'], ['DRG', 'drg', 'f', 'DRG▸', 'drgc'], ['x⁻¹', 'inv', 'f', 'x!', 'fact'], ['nCr', 'ncr', 'f', 'nPr', 'npr'], ['AC', 'onc', 'c', 'OFF', 'off'],
       ['hyp', 'hyp', 'f'], ['sin', 'sin', 'f', 'sin⁻¹', 'asin'], ['cos', 'cos', 'f', 'cos⁻¹', 'acos'], ['tan', 'tan', 'f', 'tan⁻¹', 'atan'], ['a b/c', 'abc', 'f', 'd/c', 'dc'],
@@ -223,7 +223,7 @@
   };
   /* ---------- HP RPN: key = [label, cmd, cls, f-label, f-cmd, g-label, g-cmd] ---------- */
   D.h15c = {
-    name: 'Museum R-15', cls: 'RPN programmable scientific', standsFor: 'hp-15c', skin: 'h15c', screen: 'seg', digits: 10, expField: true, solar: false, shift: 'fg', rpn: true,
+    name: 'R-15', cls: 'RPN programmable scientific', standsFor: 'hp-15c', skin: 'h15c', screen: 'seg', digits: 10, expField: true, solar: false, shift: 'fg', rpn: true,
     annList: ['f', 'g', 'RAD', 'GRAD', 'PRGM', 'Σ', 'STO', 'RCL', 'LBL', 'GTO', 'GSB'], make: () => new Rpn('15c'), cols: 10,
     keys: [['√x', 'sqrt', 'f', 'A', 'A', 'x²', 'sq'], ['eˣ', 'ex', 'f', 'B', 'B', 'LN', 'ln'], ['10ˣ', 'tenx', 'f', 'C', 'C', 'LOG', 'log'], ['yˣ', 'pow', 'f', 'D', 'D', '%', 'pct'], ['1/x', 'inv', 'f', 'E', 'E', 'Δ%', 'dpct'],
       ['CHS', 'chs', 'f', 'x√y', 'xroot', 'ABS', 'abs'], ['7', '7', 'n', 'FIX', 'fix', 'DEG', 'deg'], ['8', '8', 'n', 'SCI', 'sci', 'RAD', 'rad'], ['9', '9', 'n', 'ENG', 'eng', 'GRD', 'grd'], ['÷', 'div', 'o', 'SOLVE', 'solve', 'x≤y', 'xle'],
@@ -240,7 +240,7 @@
   };
   const L35 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c) => [c, c]);
   D.h35s = {
-    name: 'Museum R-35', cls: 'RPN programmable scientific, two lines', standsFor: 'hp-35s', skin: 'h35s', screen: 'dots2', chars: 14, solar: false, shift: 'fg', rpn: true,
+    name: 'R-35', cls: 'RPN programmable scientific, two lines', standsFor: 'hp-35s', skin: 'h35s', screen: 'dots2', chars: 14, solar: false, shift: 'fg', rpn: true,
     annList: ['f', 'g', 'RAD', 'GRAD', 'PRGM', 'Σ', 'STO', 'RCL', 'LBL', 'GTO', 'GSB'], make: () => new Rpn('35s'), cols: 6, strip: L35, stripCols: 13,
     keys: [['f', 'f', 'sf'], ['g', 'g', 'sg'], ['▲', 'bst', 'a'], ['▼', 'sst', 'a'], ['PRGM', 'prgm', 'm', 'CLPRGM', 'clprgm'], ['ON', 'on', 'c'],
       ['XEQ', 'gsb', 'm', 'LBL', 'lbl', 'RTN', 'rtn'], ['GTO', 'gto', 'm', '.TOP', 'gtotop'], ['STO', 'sto', 'm', 'x↔', 'xchg', 'RCL', 'rcl'], ['R↓', 'rdn', 'f', 'R↑', 'rup'], ['x↔y', 'swap', 'f', 'LSTx', 'lastx'], ['←', 'back', 'f', 'CLx', 'clx'],
@@ -257,7 +257,7 @@
   };
   /* ---------- financial ---------- */
   D.ba2 = {
-    name: 'Museum F-2', cls: 'Financial calculator with worksheets', standsFor: 'ti-ba2', skin: 'ba2', screen: 'dotsN', rows: 1, chars: 16, solar: false, shift: true,
+    name: 'F-2', cls: 'Financial calculator with worksheets', standsFor: 'ti-ba2', skin: 'ba2', screen: 'dotsN', rows: 1, chars: 16, solar: false, shift: true,
     annList: ['2nd', 'CPT', 'ENTER', 'SET', 'BGN', 'RAD'], make: () => new FinCalc('ba', { pro: true }), cols: 5,
     keys: [['CPT', 'cpt', 'm', 'QUIT', 'quit'], ['ENTER', 'enter', 'm', 'SET', 'set'], ['↑', 'up', 'a', 'DEL', 'del'], ['↓', 'down', 'a', 'INS', 'ins'], ['ON/OFF', 'onoff', 'c'],
       ['2ND', '2nd', 's2'], ['CF', 'ws:cf', 'f'], ['NPV', 'ws:npv', 'f'], ['IRR', 'ws:irr', 'f'], ['→', 'back', 'f'],
@@ -273,7 +273,7 @@
       'Chain math by default (FORMAT switches to AOS), memories 0–9 with STO / RCL, FORMAT for decimals (9 = floating), angle and date style', 'Covers the Professional model\'s extras too (NFV, PB, DPB, MOD, MU, DUR)']
   };
   D.h10b = {
-    name: 'Museum F-10', cls: 'Algebraic business calculator', standsFor: 'hp-10bii', skin: 'h10b', screen: 'dotsN', rows: 1, chars: 16, solar: false, shift: true,
+    name: 'F-10', cls: 'Algebraic business calculator', standsFor: 'hp-10bii', skin: 'h10b', screen: 'dotsN', rows: 1, chars: 16, solar: false, shift: true,
     annList: ['2nd', 'CPT', 'ENTER', 'SET', 'BGN', 'RAD'], make: () => new FinCalc('hp'), cols: 5,
     keys: [['N', 'N', 'm', '×P/YR', 'xpy'], ['I/YR', 'IY', 'm', 'NOM/EFF', 'ws:iconv'], ['PV', 'PV', 'm', 'P/YR', 'ws:py'], ['PMT', 'PMT', 'm', 'BEG/END', 'bgnTog'], ['FV', 'FV', 'm', 'AMORT', 'ws:amort'],
       ['CFj', 'ws:cf', 'f'], ['NPV', 'ws:npv', 'f'], ['IRR/YR', 'ws:irr', 'f sm'], ['MU', 'ws:profit', 'f', 'BOND', 'ws:bond'], ['←', 'back', 'f'],
@@ -287,7 +287,7 @@
       'Statistics with Σ+ and STAT (LIN, LN, EXP, PWR regressions, estimates); worksheet screens move with ▲ ▼, INPUT stores, CALC computes, C leaves', 'Algebraic chain arithmetic, powers, roots, logs, n!, memories 0–9']
   };
   D.h17b = {
-    name: 'Museum F-17', cls: 'Menu-driven business calculator', standsFor: 'hp-17bii', skin: 'h17b', screen: 'dotsN', rows: 2, chars: 22, solar: false, shift: true, softRow: true,
+    name: 'F-17', cls: 'Menu-driven business calculator', standsFor: 'hp-17bii', skin: 'h17b', screen: 'dotsN', rows: 2, chars: 22, solar: false, shift: true, softRow: true,
     annList: ['2nd', 'BGN', 'RAD'], make: () => new FinCalc('menu', { width: 22 }), cols: 6,
     keys: [['▭', 'soft0', 'soft'], ['▭', 'soft1', 'soft'], ['▭', 'soft2', 'soft'], ['▭', 'soft3', 'soft'], ['▭', 'soft4', 'soft'], ['▭', 'soft5', 'soft'],
       ['INPUT', 'enter', 'm'], ['(', '(', 'f'], [')', ')', 'f'], ['+/−', 'neg', 'f'], ['←', 'back', 'f'], ['EXIT', 'exit', 'm', 'MAIN', 'main'],
@@ -300,7 +300,7 @@
       'SUM: INPUT adds items, then n, x̄, s and regression results', 'Not included yet: the equation SOLVE menu and alphabetic entry']
   };
   D.fc200 = {
-    name: 'Museum F-200', cls: 'Financial calculator with modes', standsFor: 'casio-fc200v', skin: 'fc200', screen: 'dotsN', rows: 4, chars: 16, solar: true, shift: true,
+    name: 'F-200', cls: 'Financial calculator with modes', standsFor: 'casio-fc200v', skin: 'fc200', screen: 'dotsN', rows: 4, chars: 16, solar: true, shift: true,
     annList: ['2nd', 'SET', 'ENTER', 'BGN', 'RAD'], make: () => new FinCalc('list'), cols: 6,
     keys: [['SHIFT', '2nd', 's2'], ['ESC', 'quit', 'f'], ['▲', 'up', 'a'], ['▼', 'down', 'a'], ['SOLVE', 'cpt', 'm', 'SET', 'set'], ['ON/AC', 'cquit', 'c', 'OFF', 'onoff'],
       ['SMPL', 'ws:smpl', 'm'], ['CMPD', 'ws:tvm', 'm'], ['CASH', 'ws:cf', 'm', 'NPV/IRR', 'ws:npv'], ['AMRT', 'ws:amort', 'm'], ['CNVR', 'ws:iconv', 'm'], ['COST', 'ws:profit', 'm'],
@@ -314,7 +314,7 @@
       '▲ ▼ pick a line, type a number and EXE stores it, SOLVE computes the highlighted line, SHIFT SET changes settings such as BGN/END', 'Normal arithmetic with parentheses and memories 0–9 outside the modes']
   };
   D.h12c = {
-    name: 'Museum R-12', cls: 'RPN financial calculator', standsFor: 'hp-12c', skin: 'h12c', screen: 'seg', digits: 10, expField: true, solar: false, shift: 'fg', rpn: true,
+    name: 'R-12', cls: 'RPN financial calculator', standsFor: 'hp-12c', skin: 'h12c', screen: 'seg', digits: 10, expField: true, solar: false, shift: 'fg', rpn: true,
     annList: ['f', 'g', 'BEGIN', 'D.MY', 'PRGM', 'Σ'], make: () => new Fin12(), cols: 10,
     keys: [['n', 'n', 'm', 'AMORT', 'amort', '12×', 'x12'], ['i', 'i', 'm', 'INT', 'int', '12÷', 'd12'], ['PV', 'PV', 'm', 'NPV', 'npv', 'CFo', 'cf0'], ['PMT', 'PMT', 'm', 'RND', 'rnd', 'CFj', 'cfj'], ['FV', 'FV', 'm', 'IRR', 'irr', 'Nj', 'nj'],
       ['CHS', 'chs', 'f', '', '', 'DATE', 'date'], ['7', '7', 'n', '', 'fix:7', 'BEG', 'beg'], ['8', '8', 'n', '', 'fix:8', 'END', 'end'], ['9', '9', 'n', '', 'fix:9', '', ''], ['÷', 'div', 'o'],
@@ -348,11 +348,11 @@
     '2nd TBLSET and 2nd TABLE: X with two Y columns at a time (◄ ► for more)', 'STAT EDIT for L1–L6; STAT CALC: 1-Var, 2-Var, Med-Med, LinReg (ax+b and a+bx), QuadReg, CubicReg, QuartReg, LnReg, ExpReg, PwrReg; TESTS: Z-Test, T-Test, ZInterval, TInterval on L1 (μ0 from M)',
     '2nd STAT PLOT: scatter, xyLine, histogram, box plot; 2nd DISTR: normalpdf/cdf, invNorm, tpdf/tcdf, invT, χ²pdf/cdf, binompdf/cdf, poissonpdf/cdf, geometpdf/cdf',
     'MATH, NUM, CMPLX, PRB, LIST (OPS and MATH), MATRIX names and math, ANGLE, VARS, CATALOG; MODE: Normal/Sci/Eng, Float/Fix, Radian/Degree, Connected/Dot, Real/a+bi/r∠θ',
-    'MODE FUNC / PAR / POL / SEQ graphing (sequences use u(n−1) from the catalog), ZBox, matrix editor and [[1,2][3,4]] entry, MATH Solver (ALPHA ENTER solves), APPS Finance: TVM Solver, tvm_ functions, npv, irr, bal, ΣPrn, ΣInt, ▸Nom, ▸Eff, dbd', 'PRGM: NEW → name with ALPHA letters, then write lines; PRGM inside the editor inserts commands (CTL: If Then Else For( While Repeat End Pause Lbl Goto IS>( DS<( Menu( Return Stop DelVar; I/O: Input Prompt Disp DispGraph DispTable Output( getKey ClrHome); EXEC runs it, ON breaks', '2nd TEST: = ≠ > ≥ < ≤ and LOGIC and or xor not(; 2nd DRAW: ClrDraw Line( Horizontal Vertical Circle( Text( DrawF Pt-On( Pt-Off(; ALPHA + types ", ALPHA . types :, ALPHA 0 a space', 'Coming next: Python and the bundled apps'];
-  D.g84ce = { name: 'Museum G-84C', cls: 'Color graphing calculator', standsFor: 'ti-84-ce', skin: 'g84ce', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 5, make: () => new Ti84({ w: 320, h: 240, color: true }), keys: k84, does: does84(true), annList: [] };
-  D.g84 = { name: 'Museum G-84', cls: 'Monochrome graphing calculator', standsFor: 'ti-84-plus', skin: 'g84', screen: 'pixel', pw: 96, ph: 64, shift: true, cols: 5, make: () => new Ti84({ w: 96, h: 64, color: false }), keys: k84, does: does84(false), annList: [] };
+    'MODE FUNC / PAR / POL / SEQ graphing (sequences use u(n−1) from the catalog), ZBox, matrix editor and [[1,2][3,4]] entry, MATH Solver (ALPHA ENTER solves), APPS Finance: TVM Solver, tvm_ functions, npv, irr, bal, ΣPrn, ΣInt, ▸Nom, ▸Eff, dbd', 'PRGM: NEW → name with ALPHA letters, then write lines; PRGM inside the editor inserts commands (CTL: If Then Else For( While Repeat End Pause Lbl Goto IS>( DS<( Menu( Return Stop DelVar; I/O: Input Prompt Disp DispGraph DispTable Output( getKey ClrHome); EXEC runs it, ON breaks', '2nd TEST: = ≠ > ≥ < ≤ and LOGIC and or xor not(; 2nd DRAW: ClrDraw Line( Horizontal Vertical Circle( Text( DrawF Pt-On( Pt-Off(; ALPHA + types ", ALPHA . types :, ALPHA 0 a space', ...(color ? ['APPS → Python App (Evo: the Python icon): real Python 3 with TI-style ti_system, ti_plotlib, ti_draw, ce_turtl, time, math and random. Soft keys under the screen: Run, Edit, New, Shell, Manage; in the editor Fns… inserts code, [a A #] switches letter lock, Tools indents/cuts/pastes lines, MATH lists module functions. Type with your computer keyboard in the editor and shell. Eight sample scripts; scripts and TI-BASIC programs are saved in this browser. First run downloads Python (about 10 MB)'] : []), 'Coming next: Conics, Inequality, Transformation graphing, CellSheet and PlySmlt2'];
+  D.g84ce = { name: 'G-84C', cls: 'Color graphing calculator', standsFor: 'ti-84-ce', skin: 'g84ce', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 5, make: () => new Ti84({ w: 320, h: 240, color: true }), keys: k84, does: does84(true), annList: [] };
+  D.g84 = { name: 'G-84', cls: 'Monochrome graphing calculator', standsFor: 'ti-84-plus', skin: 'g84', screen: 'pixel', pw: 96, ph: 64, shift: true, cols: 5, make: () => new Ti84({ w: 96, h: 64, color: false }), keys: k84, does: does84(false), annList: [] };
   const k84evo = k84.map((k) => (k[1] === 'apps' ? ['HOME', 'home', 'f', 'ANGLE', 'angle', 'B', 'L:B'] : k));
-  D.g84evo = { name: 'Museum G-84E', cls: 'Color graphing calculator with icon home', standsFor: 'ti-84-evo', skin: 'g84evo', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 5, make: () => new Ti84({ w: 320, h: 240, color: true, model: 'evo' }), keys: k84evo, annList: [],
+  D.g84evo = { name: 'G-84E', cls: 'Color graphing calculator with icon home', standsFor: 'ti-84-evo', skin: 'g84evo', screen: 'pixel', pw: 320, ph: 240, shift: true, cols: 5, make: () => new Ti84({ w: 320, h: 240, color: true, model: 'evo' }), keys: k84evo, annList: [],
     does: ['Starts on an icon home screen: Calculate, Graph, Y= Editor, Table, Stats, Programs, Finance, Settings (HOME returns to it)'].concat(does84(true)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

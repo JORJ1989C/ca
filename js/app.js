@@ -65,7 +65,7 @@
       : `<div id="seg"></div>`;
     shift = false;
     mount.innerHTML = `<div class="dev" data-skin="${D.skin}"${D.rpn ? ' data-rpn' : ''} id="dev">
-      <div class="brandrow"><span><span class="maker">MUSEUM SIM</span><br><span class="model">${esc(D.name)}</span></span>${D.solar ? '<span class="solar" aria-hidden="true"></span>' : ''}</div>
+      <div class="brandrow"><span><span class="model">${esc(D.name)}</span></span>${D.solar ? '<span class="solar" aria-hidden="true"></span>' : ''}</div>
       <div class="bezel"><div class="lcd">${screen}</div></div>
       ${sw ? `<div class="switches">${sw}</div>` : ''}${mini ? `<div class="mini">${mini}</div>` : ''}${strip ? `<div class="strip"${stripStyle} aria-label="${D.rpn ? 'Register letters' : 'Place-value keys'}">${strip}</div>` : ''}
       <div class="keys${D.shift ? ' shifted' : ''}" style="grid-template-columns:repeat(${D.cols},minmax(0,1fr))">${keys}</div></div>`;
@@ -83,7 +83,9 @@
   function renderDevice() { const el = $('#dev'); if (el && dev) { el.removeAttribute('style'); devStyleVars(el); draw(); } }
   let ticking = false;
   function pump() { if (!calc || !calc.tick) { ticking = false; return; } const more = calc.tick(); draw(); if (more) requestAnimationFrame(pump); else ticking = false; }
-  function press(cmd) { if (!calc) return; calc.press(cmd); draw(); if (calc.running && !ticking) { ticking = true; requestAnimationFrame(pump); } }
+  let saveT = 0;
+  function press(cmd) { if (!calc) return; calc.press(cmd); draw(); if (calc.running && !ticking) { ticking = true; requestAnimationFrame(pump); } if (calc.persist) { clearTimeout(saveT); const c = calc; saveT = setTimeout(() => c.persist(), 700); } }
+  addEventListener('pagehide', () => { if (calc && calc.persist) calc.persist(); });
   function draw() {
     if (!calc || !dev) return;
     const el = $('#dev'); if (!el) return;
@@ -186,6 +188,10 @@
     if (e.key === '@' || (e.shiftKey && e.code === 'Digit2')) { if (dev.shift) { e.preventDefault(); shift = dev.shift === 'fg' ? (shift === 'f' ? false : 'f') : !shift; draw(); } return; }
     if (dev.shift === 'fg' && (e.key === '[' || e.key === ']')) { e.preventDefault(); const w = e.key === '[' ? 'f' : 'g'; shift = shift === w ? false : w; draw(); return; }
     if (e.target.closest && e.target.closest('select,input,textarea')) return;
+    if (calc && calc.textMode && calc.textMode()) {
+      const tk = e.key.length === 1 ? 'T:' + e.key : { Backspace: 'bksp', Delete: 'del', Tab: 'T:  ', Home: 'bol', End: 'eol', Enter: 'enter', Escape: 'clear', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+      if (tk) { e.preventDefault(); press(tk); return; }
+    }
     const id = Object.keys(DEVICES).find((k) => DEVICES[k] === dev);
     const map = KEYMAP[id] || {};
     let k = e.key, cmd = map[k];
@@ -230,8 +236,9 @@
         <span class="badge later">Simulator in Phase ${ex.phase}</span>
         <h3>Playable now</h3><div class="tryline">${playable.map((p) => `<button type="button" data-go="${p.id}">${esc(p.model)}</button>`).join('')}</div>`;
     }
-    $('#plaque').innerHTML = `<h2>${esc(ex.model)}</h2>${body}
-      <p class="note">${D ? 'Report any result that differs from the real calculator, with the keys you pressed.' : ''}</p>`;
+    $('#plaque').innerHTML = `<h2>${esc(ex.model)}</h2><details class="desc"${S.descOpen ? ' open' : ''}><summary>About this calculator</summary>${body}
+      <p class="note">${D ? 'Report any result that differs from the real calculator, with the keys you pressed.' : ''}</p></details>`;
+    $('#plaque .desc').addEventListener('toggle', (e) => { S.descOpen = e.target.open; });
     if (D) { const k = $('#plaque .kbd'); if (k && D.skin === 'ex15') k.textContent = 'Keyboard: digits, + − * / ^ ( ), Enter for =, Esc for CLEAR, Backspace for DEL, arrows for menus, u / n / d for fractions, s for Simp, i for Int÷, r for √, p for π, m for MODE, f for FRAC, ? for problem solving.'; }
     document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-current', c.dataset.id === ex.id));
   }

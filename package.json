@@ -1,0 +1,12 @@
+{
+  "name": "calculator-museum",
+  "private": true,
+  "description": "Browser museum of TI, HP and Casio calculators with original simulator firmware",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "for f in test/*.test.js; do node \"$f\" || exit 1; done"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.8"
+  }
+}

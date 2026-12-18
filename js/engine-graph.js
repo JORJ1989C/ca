@@ -997,7 +997,7 @@
     }
     return keyBase.call(this, k);
   };
-  Object.defineProperty(P, 'progs', { get() { if (!Object.prototype.hasOwnProperty.call(this, '_progs')) this._progs = {}; return this._progs; }, set(v) { this._progs = v; } });
+  Object.defineProperty(P, 'progs', { get() { if (!Object.prototype.hasOwnProperty.call(this, '_progs')) this._progs = {}; return this._progs; }, set(v) { this._progs = v; }, configurable: true });
   P.pnameKey = function (k) {
     if (k.startsWith('L:') && this.pname.length < 8) { this.pname += k.slice(2); return; }
     if (/^[0-9]$/.test(k) && this.pname.length && this.pname.length < 8) { this.pname += k; return; }
@@ -1217,7 +1217,7 @@
     void w;
   };
   /* TI-84 Evo-style icon home screen */
-  const EVO = [['Calculate', 'quit'], ['Graph', 'graph'], ['Y= Editor', 'y='], ['Table', 'table'], ['Stats', 'stat'], ['Programs', 'prgm'], ['Finance', 'apps'], ['Settings', 'mode']];
+  const EVO = [['Calculate', 'quit'], ['Graph', 'graph'], ['Y= Editor', 'y='], ['Table', 'table'], ['Stats', 'stat'], ['Programs', 'prgm'], ['Finance', 'apps'], ['Python', 'python'], ['Settings', 'mode']];
   P.evoKey = function (k) {
     const n = EVO.length, cols = 4;
     if (k === 'right') this.evoSel = (this.evoSel + 1) % n; else if (k === 'left') this.evoSel = (this.evoSel + n - 1) % n;
@@ -1226,16 +1226,16 @@
   };
   P.drawEvo = function () {
     this.clear(); this.statusBar();
-    const cols = 4, bw = Math.floor(this.W / cols), bh = Math.floor((this.H - this.top - 30) / 2);
-    const hues = [[0, 112, 192], [214, 64, 69], [44, 160, 90], [240, 150, 30], [130, 80, 200], [40, 140, 160], [200, 160, 0], [110, 110, 120]];
+    const cols = 4, bw = Math.floor(this.W / cols), bh = Math.floor((this.H - this.top - 24) / Math.ceil(EVO.length / cols));
+    const hues = [[0, 112, 192], [214, 64, 69], [44, 160, 90], [240, 150, 30], [130, 80, 200], [40, 140, 160], [200, 160, 0], [55, 118, 171], [110, 110, 120]];
     EVO.forEach(([name], j) => {
       const x = (j % cols) * bw + 8, y = this.top + 8 + Math.floor(j / cols) * bh, sel = j === this.evoSel;
-      this.rect(x, y, bw - 16, bh - 20, sel ? [20, 20, 20] : hues[j]);
-      this.rect(x + 4, y + 4, bw - 24, bh - 28, hues[j]);
-      this.textPx(x + 4, y + bh - 16, name.slice(0, 9), sel ? [0, 0, 0] : [60, 60, 60], 1);
+      this.rect(x, y, bw - 16, bh - 16, sel ? [20, 20, 20] : hues[j]);
+      this.rect(x + 4, y + 4, bw - 24, bh - 24, hues[j]);
+      this.textPx(x + 4, y + bh - 13, name.slice(0, 9), sel ? [0, 0, 0] : [60, 60, 60], 1);
       // simple glyph
-      const cx = x + (bw - 16) / 2, cy = y + (bh - 20) / 2;
-      this.line(cx - 12, cy + 10, cx + 12, cy - 10, [255, 255, 255], 2);
+      const cx = x + (bw - 16) / 2, cy = y + (bh - 16) / 2;
+      this.line(cx - 10, cy + 7, cx + 10, cy - 7, [255, 255, 255], 2);
     });
     this.textPx(6, this.H - 14, '◄ ► ▲ ▼ choose, ENTER open', [80, 80, 80]);
   };

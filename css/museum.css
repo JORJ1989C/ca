@@ -64,3 +64,8 @@ footer .wrap{padding-block:20px}
 footer a{color:var(--accent)}
 #prev,#next{font-weight:600}
 .top{position:sticky;top:0;z-index:5}
+.plaque .desc>summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;user-select:none}
+.plaque .desc>summary::-webkit-details-marker{display:none}
+.plaque .desc>summary::before{content:'▸';transition:transform .15s}
+.plaque .desc[open]>summary::before{transform:rotate(90deg)}
+.plaque .desc[open]>summary{margin-bottom:10px}
