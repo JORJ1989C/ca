@@ -8,7 +8,7 @@
   const PHASES = [
     ['Basic & elementary', 'Complete'], ['TI scientific', 'Complete'], ['Casio & HP scientific', 'Complete'],
     ['Financial', 'Complete'], ['TI-84 core', 'Complete'], ['TI-84 programming & apps', 'Complete'],
-    ['Casio & HP graphing', 'Complete'], ['TI-Nspire CX II', 'Complete'], ['CAS models', 'Next'], ['HP Prime & RPL', 'Planned']
+    ['Casio & HP graphing', 'Complete'], ['TI-Nspire CX II', 'Complete'], ['CAS models', 'Complete'], ['HP Prime & RPL', 'Next']
   ];
   const CATS = [['all', 'All'], ['graphing', 'Graphing'], ['scientific', 'Scientific'], ['financial', 'Financial'], ['basic', 'Basic & elementary']];
   const BRANDS = [['all', 'All makers'], ['TI', 'TI'], ['HP', 'HP'], ['Casio', 'Casio'], ['play', 'Playable now']];
@@ -81,7 +81,7 @@
     if (pix) {      // mouse / touch on the screen (Cabri Jr)
       let down = false;
       const fbXY = (e) => { const r = pix.getBoundingClientRect(); return [(e.clientX - r.left) * D.pw / r.width, (e.clientY - r.top) * D.ph / r.height]; };
-      pix.addEventListener('pointerdown', (e) => { if (calc.pointer && calc.pointer('down', ...fbXY(e))) { down = true; try { pix.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } e.preventDefault(); u.draw(); } });
+      pix.addEventListener('pointerdown', (e) => { if (calc.pointer && calc.pointer('down', ...fbXY(e))) { down = true; try { pix.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } e.preventDefault(); u.draw(); if (calc.running && !u.ticking) { u.ticking = true; requestAnimationFrame(pump); } } });
       pix.addEventListener('pointermove', (e) => { if (down && calc.pointer('move', ...fbXY(e))) u.draw(); });
       const up = (e) => { if (down) { down = false; calc.pointer('up', ...fbXY(e)); u.draw(); } };
       pix.addEventListener('pointerup', up); pix.addEventListener('pointercancel', up);
@@ -201,6 +201,7 @@
   KEYMAP.c9750 = KEYMAP.cg50;
   KEYMAP.ns = { Enter: 'enter', Escape: 'esc', Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'pgprev', PageDown: 'pgnext', F1: 'menu', F2: 'doc', F3: 'var', F4: 'catalog', Home: 'home', F6: 'scratch' };
   KEYMAP.nscx = KEYMAP.nscas = KEYMAP.ns;
+  KEYMAP.cp400 = Object.assign({}, KEYMAP.ns, { Escape: 'clear', F1: 'cpmenu', F2: 'cpset', F3: 'resize', F4: 'swap', F5: 'kbd', Tab: 'tab' });
   KEYMAP.t89 = KEYMAP.v200 = Object.assign({}, KEYMAP.ns, { Escape: 'esc', F1: 'f1', F2: 'f2', F3: 'f3', F4: 'f4', F5: 'f5', F6: 'f6', Home: 'home' });
   KEYMAP.h39 = Object.assign({}, KEYMAP.cg50, { h: 'home', m: 'optn' });
   function unitKey(u, e) {      // keyboard → calculator; returns true when used
@@ -226,7 +227,7 @@
     }
     if (!cmd) return false;
     const btn = u.el.querySelector(`[data-cmd="${CSS.escape(cmd)}"]`);
-    if (!btn && !['onc', 'on', 'ac'].includes(cmd) && !u.calc.ns && !u.calc.t89) return false;
+    if (!btn && !['onc', 'on', 'ac'].includes(cmd) && !u.calc.ns && !u.calc.t89 && !u.calc.cp) return false;
     if (btn) { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 90); u.pressedEl = btn; setTimeout(() => { if (u.pressedEl === btn) { u.pressedEl = null; if (u.onChange) u.onChange(); } }, 120); }
     u.press(cmd);
     return true;
@@ -291,7 +292,7 @@
     if (location.hash === '#' + c.dataset.id) showExhibit(c.dataset.id); else location.hash = c.dataset.id;
     document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class="${i === 8 ? 'now' : ''}"><b>${i + 1}. ${n}</b>${s}</li>`).join('');
+  $('#phases').innerHTML = PHASES.map(([n, s], i) => `<li class="${i === 9 ? 'now' : ''}"><b>${i + 1}. ${n}</b>${s}</li>`).join('');
 
   addEventListener('claude:export', (e) => e.detail.setRows('#grid', CATALOG.map((x) => ({ Maker: x.brand, Model: x.model, Type: catName(x.cat), Display: x.display, Firmware: x.fw, 'Operating system': x.os, Notes: x.notes, Simulator: x.sim ? 'Playable' : 'Phase ' + x.phase }))));
 

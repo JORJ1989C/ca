@@ -130,3 +130,9 @@
 .dev[data-skin=t89] .keys button b,.dev[data-skin=v200] .keys button b{bottom:auto;top:-15px;left:auto;right:3px;width:auto}
 .dev[data-skin=t89] .keys button i,.dev[data-skin=v200] .keys button i{left:0;right:auto;padding-left:3px;text-align:left}
 .dev[data-skin=t89] .keys button.sg,.dev[data-skin=v200] .keys button.sg{--k:#2e8b57;--ki:#fff}
+.dev[data-skin=cp400]{--body:#e9ecf1;--edge:#9aa3b2;--key:#ffffff;--keyInk:#1a2233;--fn:#2f4f86;--fnInk:#fff;--op:#dfe4ec;--opInk:#1a2233;--eq:#1c5fc4;--eqInk:#fff;--mem:#d3dae6;--memInk:#1a2233;--clr:#c23a2e;--clrInk:#fff;--line:#7d879a;--s2:#1c5fc4;--s2ink:#1c5fc4;--lcd:#fff;--lcdInk:#000;width:min(400px,100%);border-radius:22px 22px 48px 48px;background:linear-gradient(180deg,#f3f5f8,#d9dee7)}
+.dev[data-skin=cp400] .brand{color:#2f4f86}
+.dev[data-skin=cp400] .keys .fk{grid-column:span 5;font-size:11px;min-height:30px}
+.dev[data-skin=cp400] .keys .nk{grid-column:span 6;min-height:36px}
+.dev[data-skin=cp400] .keys{column-gap:6px;row-gap:9px}
+.dev[data-skin=cp400] #pix{cursor:pointer;touch-action:none}

@@ -483,5 +483,22 @@
     wide ? 'Wide 240×128 screen as on the TI-92 Plus / Voyage 200 (which have a QWERTY keyboard: use your computer keyboard)' : '160×100 screen as on the TI-89 Titanium'];
   D.t89 = { name: 'T-89', cls: 'CAS graphing calculator', standsFor: 'ti-89t', skin: 't89', screen: 'pixel', pw: 160, ph: 100, shift: true, cols: 30, make: () => new TI89({ w: 160, h: 100 }), keys: k89, annList: [], does: does89(false) };
   D.v200 = { name: 'V-200', cls: 'Wide-screen CAS calculator', standsFor: 'ti-v200', skin: 'v200', screen: 'pixel', pw: 240, ph: 128, mono: true, shift: true, cols: 30, make: () => new TI89({ w: 240, h: 128 }), keys: k89, annList: [], does: does89(true) };
+  /* ---------- ClassPad-style touchscreen ---------- */
+  const kCP = [
+    fk('Menu', 'cpmenu'), fk('Setup', 'cpset'), fk('Resize', 'resize'), fk('Swap', 'swap'), fk('Keybd', 'kbd'), fk('Clear', 'clear'),
+    fk('◄', 'left'), fk('▲', 'up'), fk('▼', 'down'), fk('►', 'right'), fk('⇐', 'del'), fk('Tab', 'tab'),
+    fk('x', 'T:x'), fk('y', 'T:y'), fk('z', 'T:z'), fk('^', '^'), fk('=', 'T:='), fk('÷', '/'),
+    fk('(', '('), fk(')', ')'), fk(',', ','), fk('(−)', 'neg'), fk('√', 'sqrt'), fk('×', '*'),
+    nk('7', '7', 'n'), nk('8', '8', 'n'), nk('9', '9', 'n'), nk('−', '-', 'o'), nk('+', '+', 'o'),
+    nk('4', '4', 'n'), nk('5', '5', 'n'), nk('6', '6', 'n'), nk('π', 'pi', 'm'), nk('ans', 'ans', 'm'),
+    nk('1', '1', 'n'), nk('2', '2', 'n'), nk('3', '3', 'n'), nk('EXP', 'ee', 'm'), nk('eˣ', 'ex', 'm'),
+    nk('0', '0', 'n'), nk('.', '.', 'n'), nk('i', 'T:i', 'm'), nk('≈', 'approx', 'm'), nk('EXE', 'exe', 'e'),
+  ];
+  D.cp400 = { name: 'CP-400', cls: 'Touchscreen CAS calculator', standsFor: 'casio-cp400', skin: 'cp400', screen: 'pixel', pw: 320, ph: 528, shift: false, cols: 30, make: () => new ClassPad(), keys: kCP, annList: [], does: [
+    'Touch screen: tap the menu bar (Edit / Action / Interactive …), the toolbar, the six-tab soft keyboard (Math1 Math2 Math3 Trig Var abc) and the status bar (Standard⇄Decimal, Real⇄Complex, Rad⇄Deg). Menu opens the app grid; Resize and Swap work the split screens',
+    'Main (CAS): factor, expand, simplify, rFactor, combine, solve → {x=-2,x=2}, diff, ∫, lim, Σ, Π, taylor, re/im/conjg/arg, det/inv/trn, list functions; Interactive applies a command to the line you typed. The CAS downloads on first use',
+    'Graph&Table: y-editor with check boxes above, graph or table below; Zoom, Trace, G-Solve (Root, Max, Min, Intersect, ∫dx, dy/dx), View Window, table start/step',
+    'Statistics: list1–list6, One-/Two-Variable, Linear/Quadratic/Cubic/Exponential/Logarithmic/Power Reg (copy the equation to Graph&Table), StatGraph scatter/histogram/MedBox/dot. Also Spreadsheet, Geometry, eActivity, NumSolve (solve for any variable) and Setup',
+    'Stands in for the fx-CP400 ClassPad II and the ClassPad 330 PLUS (whose 160×240 screen was monochrome)'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

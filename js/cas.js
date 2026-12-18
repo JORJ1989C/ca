@@ -50,7 +50,7 @@
   const splitEq = (s) => { let d = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if ('([{'.includes(c)) d++; if (')]}'.includes(c)) d--; if (c === '=' && d === 0 && s[i - 1] !== '=' && s[i + 1] !== '=' && !'<>!:'.includes(s[i - 1])) return [s.slice(0, i), s.slice(i + 1)]; } return null; };
   function prep(src, opt) {
     let s = src.replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi').replace(/√\(/g, 'sqrt(').replace(/√([A-Za-z0-9.]+)/g, 'sqrt($1)')
-      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/ℯ\^\(/g, 'exp(').replace(/\be\^\(/g, 'exp(').replace(/\be\^([A-Za-z0-9.]+)/g, 'exp($1)').replace(/≠/g, '!=').replace(/∞/g, 'infinity').replace(/\bans\b/gi, 'last');
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/ℯ\^\(/g, 'exp(').replace(/\be\^\(/g, 'exp(').replace(/\be\^([A-Za-z0-9.]+)/g, 'exp($1)').replace(/Π\(/g, 'product(').replace(/≠/g, '!=').replace(/∞/g, 'infinity').replace(/\bans\b/gi, 'last');
     const deg = opt && opt.angle === 'deg';
     s = rewrite(s, (name, a) => {
       const n = name.toLowerCase(), A = a.join(',');
@@ -188,7 +188,8 @@
       calcRun(p, approx) {
         const src = p.ed.text.trim(); if (!src) return;
         if (!CAS.ready) {
-          this.casQueue = { p, approx }; this.running = true; p.loading = true;
+          (this.casQ = this.casQ || []).push({ p, approx, src }); this.casQueue = true; this.running = true; p.loading = true;
+          p.hist.push({ in: src, out: '…', pending: true }); p.ed.text = ''; p.ed.pos = 0;
           CAS.load().catch(() => {});
           return;
         }
@@ -202,8 +203,16 @@
       }
       tick() {
         if (this.casQueue) {
-          if (CAS.ready) { const q = this.casQueue; this.casQueue = null; try { this.calcRun(q.p, q.approx); } catch (e) { this.err = e.message; } this.running = false; this.render(); return false; }
-          if (CAS.error) { this.casQueue.p.loading = false; this.casQueue = null; this.err = 'CAS could not load (' + CAS.error + ')'; this.running = false; this.render(); return false; }
+          if (CAS.ready || CAS.error) {
+            for (const q of this.casQ.splice(0)) {
+              const keep = q.p.ed, i = q.p.hist.findIndex((h) => h.pending && h.in === q.src); if (i >= 0) q.p.hist.splice(i, 1);
+              q.p.ed = { text: q.src, pos: q.src.length }; q.p.loading = false; const n0 = q.p.hist.length;
+              try { if (CAS.error) throw new Error('CAS could not load (' + CAS.error + ')'); this.calcRun(q.p, q.approx); } catch (e) { this.err = e.message; }
+              if (i >= 0 && q.p.hist.length > n0) q.p.hist.splice(i, 0, q.p.hist.pop());
+              q.p.ed = keep;
+            }
+            this.casQueue = null; this.running = false; this.render(); return false;
+          }
           this.render(); return true;
         }
         return super.tick();

@@ -29,8 +29,8 @@
     C('casio-9750g3', 'Casio', 'fx-9750GIII / 9860GIII', 'graphing', 'Monochrome, 128×64', '3.x (not verified)', 'Casio OS', 'Budget graphing with Python.', 7, 'c9750'),
     C('casio-9860g2', 'Casio', 'fx-9860GII / 9750GII / 7400GII', 'graphing', 'Monochrome, 128×64', '2.08 (9860GII)', 'Casio OS', 'Previous generation.', 7, 'c9750'),
     C('casio-cg20', 'Casio', 'fx-CG10 / fx-CG20', 'graphing', 'Color, 384×216', 'Not verified', 'Casio OS', 'Predecessors of the fx-CG50.', 7, 'cg50'),
-    C('casio-cp400', 'Casio', 'fx-CP400 ClassPad II / fx-CG500', 'graphing', 'Color touch, stylus', 'CAS OS 2.01.7003', 'ClassPad OS', 'Stylus touch panel and CAS.', 9),
-    C('casio-cp330', 'Casio', 'ClassPad 330 PLUS', 'graphing', 'Monochrome touch, 160×240', '3.10.7000', 'ClassPad OS', 'Older CAS with stylus.', 9),
+    C('casio-cp400', 'Casio', 'fx-CP400 ClassPad II / fx-CG500', 'graphing', 'Color touch, stylus', 'CAS OS 2.01.7003', 'ClassPad OS', 'Stylus touch panel and CAS.', 9, 'cp400'),
+    C('casio-cp330', 'Casio', 'ClassPad 330 PLUS', 'graphing', 'Monochrome touch, 160×240', '3.10.7000', 'ClassPad OS', 'Older CAS with stylus.', 9, 'cp400'),
     // ---------- scientific ----------
     C('ti-36x-pro', 'TI', 'TI-36X Pro', 'scientific', 'Multi-line, textbook', FIXED, 'None', 'Solver, matrices, vectors, complex numbers, base-n.', 2, 'pro36'),
     C('ti-30xs', 'TI', 'TI-30XS MultiView', 'scientific', '4-line, textbook', FIXED, 'None', 'Exact fractions, entry history. No solver.', 2, 'mv4'),
