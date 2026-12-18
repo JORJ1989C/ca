@@ -457,5 +457,11 @@
       'Graphs: Window Settings lets you type XMin, XMax, YMin, YMax',
       'The CX II CAS edition (exact algebra) arrives with the CAS models in Phase 9']
   };
+  D.nscas = Object.assign({}, D.nscx, { name: 'N-CX CAS', cls: 'Color CAS handheld with documents', standsFor: 'ti-nspire-cx2-cas', skin: 'nscas', make: () => new NspireCAS(),
+    does: ['Everything the N-CX does, with exact symbolic algebra in Calculator pages (the CAS downloads on first use, about 0.5 MB)',
+      'Algebra: solve(x^2=2,x) → x=−√(2) or x=√(2); factor, expand, zeros, cSolve and cZeros (complex roots), simplify, comDenom, taylor; equations with no algebraic solution are solved numerically',
+      'Calculus: derivative(x^2·sin(x),x), integral(x^2,x) and integral(x^2,x,0,3), limit(sin(x)/x,x,0) and limits at ∞, sum and product',
+      'Exact answers: fractions, surds (2·√(2)), π and e stay exact; ctrl+enter or approx() gives a decimal; Define f(x)=… works symbolically and also graphs on Graphs pages; matrices [[1,2],[3,4]] with det and inv']
+      .concat(D.nscx.does.slice(1, -1)) });
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.DEVICES = D;
 })(typeof self !== 'undefined' ? self : this);

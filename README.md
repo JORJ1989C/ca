@@ -38,6 +38,10 @@ npm test
 
 The color TI-84-style exhibits include a Python app that runs real CPython in the browser via [Pyodide](https://pyodide.org), loaded from jsDelivr on first use. TI's `ti_system`, `ti_plotlib`, `ti_draw` and `ce_turtl` modules are re-created from their documented behavior.
 
+## CAS
+
+The CAS exhibits use [Algebrite](https://github.com/davidedc/Algebrite) (MIT licence), loaded from jsDelivr on first use, with a translation layer in `js/cas.js` for TI-style commands (solve, zeros, cSolve, derivative, integral, limit, comDenom, approx) and numeric fallbacks.
+
 ## Credits
 
 The style palettes are adapted from the film styles in [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (CC BY-NC 4.0 docs).

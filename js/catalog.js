@@ -13,7 +13,7 @@
     C('ti-83-pce', 'TI', 'TI-83 Premium CE', 'graphing', 'Color, 320×240', 'CE-family 5.x', 'TI-OS (CE edition)', 'French-market CE model.', 6, 'g84ce'),
     C('ti-82-adv', 'TI', 'TI-82 Advanced Python', 'graphing', 'CE-based', 'CE-family 5.x', 'TI-OS', 'Regional entry model.', 6, 'g84ce'),
     C('ti-nspire-cx2', 'TI', 'TI-Nspire CX II', 'graphing', 'Color, 320×240, touchpad', 'OS 5.4 (check for newer)', 'TI-Nspire OS (documents; TI-BASIC, Lua, Python)', 'Python, 3D graphing, geometry, spreadsheets. No CAS.', 8, 'nscx'),
-    C('ti-nspire-cx2-cas', 'TI', 'TI-Nspire CX II CAS', 'graphing', 'Color, 320×240, touchpad', 'OS 5.4', 'TI-Nspire OS with CAS', 'Symbolic algebra. Not allowed on the ACT.', 9),
+    C('ti-nspire-cx2-cas', 'TI', 'TI-Nspire CX II CAS', 'graphing', 'Color, 320×240, touchpad', 'OS 5.4', 'TI-Nspire OS with CAS', 'Symbolic algebra. Not allowed on the ACT.', 9, 'nscas'),
     C('ti-nspire-cx', 'TI', 'TI-Nspire CX / CX CAS', 'graphing', 'Color, 320×240', '4.5.x (from memory)', 'TI-Nspire OS', 'The 2011 generation.', 8, 'nscx'),
     C('ti-89t', 'TI', 'TI-89 Titanium', 'graphing', 'Monochrome, 160×100', 'AMS 3.10 (from memory)', 'AMS (68k)', 'Classic CAS calculator.', 9),
     C('ti-92p', 'TI', 'TI-92 Plus', 'graphing', 'Monochrome, 240×128, QWERTY', 'AMS 2.09 (from memory)', 'AMS (68k)', 'CAS with a QWERTY keyboard.', 9),

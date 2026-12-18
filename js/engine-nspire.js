@@ -373,8 +373,9 @@
         const y = y0 + j * lh, sel = p.sel === it.i;
         if (sel) this.rect(0, y - 1, this.W, lh, [220, 232, 250]);
         if (it.frac) { const [a, b] = it.frac, ps = String(Math.abs(a)), qs = String(b), w = Math.max(ps.length, qs.length) * 6 + 4, x = this.W - w - 6; this.sText(x + (w - ps.length * 6) / 2, y, ps); this.rect(x, y + 8, w, 1, [0, 0, 0]); this.sText(x + (w - qs.length * 6) / 2, y + 10, qs); if (a < 0) this.sText(x - 8, y + 5, '-'); }
-        else if (it.a === 'r') { const s = it.t.slice(-25); this.textAt(this.W - s.length * this.cw - 4, y, s, [0, 0, 0]); }
-        else this.textAt(4, y, it.t.slice(0, 26), [0, 0, 0]);
+        else if (it.a === 'r') { if (it.t.length > 25) { const s = it.t.length > 52 ? '…' + it.t.slice(-51) : it.t; this.sText(this.W - s.length * 6 - 4, y + 4, s); } else this.textAt(this.W - it.t.length * this.cw - 4, y, it.t, [0, 0, 0]); }
+        else if (it.t.length > 26) this.sText(4, y + 4, it.t.length > 52 ? it.t.slice(0, 51) + '…' : it.t);
+        else this.textAt(4, y, it.t, [0, 0, 0]);
         if (it.a === 'r') this.rect(4, y + lh - 2, this.W - 8, 1, [215, 215, 215]);
       });
       this.rect(0, this.H - 22, this.W, 22, [245, 247, 250]); this.rect(0, this.H - 22, this.W, 1, [190, 195, 205]);
@@ -741,6 +742,6 @@
   // close the results box on any key in Lists & Spreadsheet
   const lsKeyBase = Nspire.prototype.lsKey;
   Nspire.prototype.lsKey = function (p, k) { if (this.lsRes) { this.lsRes = null; if (k === 'enter' || k === 'esc') return; } return lsKeyBase.call(this, p, k); };
-  Nspire.parseN = parseN; Nspire.Env = Env; Nspire.fmtN = fmtN;
+  Nspire.parseN = parseN; Nspire.Env = Env; Nspire.fmtN = fmtN; Nspire.NErr = NErr;
   if (isNode) module.exports = { Nspire }; else root.Nspire = Nspire;
 })(typeof self !== 'undefined' ? self : this);

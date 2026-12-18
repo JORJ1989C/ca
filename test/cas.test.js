@@ -1,0 +1,50 @@
+// CAS layer (Algebrite) and the Nspire CX II CAS exhibit. Needs the algebrite npm package.
+global.self = global;
+let CAS, NspireCAS;
+try { require.resolve('algebrite'); } catch (e) { console.log('algebrite not installed: CAS tests skipped'); process.exit(0); }
+({ CAS, NspireCAS } = require('../js/cas.js'));
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
+(async () => {
+  await CAS.load();
+  const E = (s, o) => CAS.evaluate(s, o).out;
+  ok('factor', E('factor(x^2-5x+6)') === '(x-3)·(x-2)', E('factor(x^2-5x+6)'));
+  ok('expand', E('expand((x+1)^3)') === 'x^3+3·x^2+3·x+1');
+  ok('solve quadratic exactly', E('solve(x^2=2,x)') === 'x=-√(2) or x=√(2)', E('solve(x^2=2,x)'));
+  ok('solve cubic', E('solve(x^3-6x^2+11x-6=0,x)') === 'x=1 or x=2 or x=3', E('solve(x^3-6x^2+11x-6=0,x)'));
+  ok('real solve drops complex roots', E('solve(x^2+1=0,x)') === 'false');
+  ok('cSolve keeps them', E('cSolve(x^2+1=0,x)') === 'x=-i or x=i', E('cSolve(x^2+1=0,x)'));
+  ok('zeros', E('zeros(x^2-4,x)') === '{-2,2}');
+  ok('transcendental solve numerically', /x=0\.739085133/.test(E('solve(cos(x)=x,x)')), E('solve(cos(x)=x,x)'));
+  ok('derivative', E('derivative(x^2·sin(x),x)') === '2·x·sin(x)+x^2·cos(x)', E('derivative(x^2·sin(x),x)'));
+  ok('d with ln', E('derivative(ln(x),x)') === '1/x', E('derivative(ln(x),x)'));
+  ok('indefinite integral', E('integral(x^2,x)') === '1/3·x^3', E('integral(x^2,x)'));
+  ok('definite integral', E('integral(x^2,x,0,3)') === '9');
+  ok('limit sin(x)/x', E('limit(sin(x)/x,x,0)') === '1', E('limit(sin(x)/x,x,0)'));
+  ok('limit at ∞', E('limit((2x+1)/(x-3),x,∞)') === '2', E('limit((2x+1)/(x-3),x,∞)'));
+  ok('exact fraction', CAS.evaluate('1/3+1/6').frac.join() === '1,2');
+  ok('surd', E('√(8)') === '2·√(2)', E('√(8)'));
+  ok('approx with full precision', E('approx(√(2))') === '1.41421356237', E('approx(√(2))'));
+  ok('degree trig', E('sin(30)', { angle: 'deg' }) === '1/2', E('sin(30)', { angle: 'deg' }));
+  ok('Define and use', E('Define g(x)=x^2+1') === 'Done' && E('g(3)') === '10');
+  ok(':= store', E('a:=5') === '5' && E('a*2') === '10');
+  ok('simplify', E('simplify((x^2-1)/(x-1))') === 'x+1');
+  ok('comDenom', E('comDenom(1/x+1/y)') === '(x+y)/(x·y)', E('comDenom(1/x+1/y)'));
+  ok('taylor', E('taylor(e^(x),x,3)') === '1/6·x^3+1/2·x^2+x+1', E('taylor(e^(x),x,3)'));
+  ok('sum', E('sum(k^2,k,1,10)') === '385');
+  ok('matrix inverse', E('inv([[1,2],[3,4]])') === '[[-2,1],[3/2,-1/2]]');
+  let threw = false; try { E('roots(') } catch (e) { threw = true; } ok('errors become messages', threw);
+  // the exhibit
+  const t = new NspireCAS();
+  t.press('T:a');
+  const line = (s) => { for (const ch of s) t.press('T:' + ch); t.press('enter'); return t.page.hist[t.page.hist.length - 1]; };
+  ok('CAS calculator: factor', line('factor(x^2-1)').out === '(x-1)·(x+1)');
+  ok('CAS calculator: solve', line('solve(2x+3=7,x)').out === 'x=2');
+  ok('CAS calculator: ctrl+enter approx', (() => { for (const ch of 'π') t.press('T:' + ch); t.press('approx'); return t.page.hist[t.page.hist.length - 1].out === '3.14159265359'; })());
+  line('Define h(x)=x^3'); t.press('home'); t.press('T:b'); for (const ch of 'h(x)') t.press('T:' + ch); t.press('enter');
+  ok('a CAS-defined function graphs', Math.abs(t.fnEval(t.page, 0)(2) - 8) < 1e-12);
+  t.press('home'); t.press('T:a'); for (const ch of '2+*3') t.press('T:' + ch); t.press('enter'); ok('syntax errors show a box', !!t.err, t.err); t.press('enter');
+  t.render(); ok('renders', true);
+  console.log(`${pass}/${pass + fail} CAS tests passed`);
+  process.exit(fail ? 1 : 0);
+})();

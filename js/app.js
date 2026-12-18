@@ -200,6 +200,7 @@
   KEYMAP.cg50 = { Enter: 'exe', Escape: 'exit', Backspace: 'del', Delete: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '^': '^', '(': '(', ')': ')', ',': ',', x: 'xt', s: 'sin', c: 'cos', t: 'tan', l: 'log', n: 'ln', p: 'pi', q: 'sq', m: 'menu', '=': 'exe' };
   KEYMAP.c9750 = KEYMAP.cg50;
   KEYMAP.ns = { Enter: 'enter', Escape: 'esc', Backspace: 'del', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'pgprev', PageDown: 'pgnext', F1: 'menu', F2: 'doc', F3: 'var', F4: 'catalog', Home: 'home', F6: 'scratch' };
+  KEYMAP.nscx = KEYMAP.nscas = KEYMAP.ns;
   KEYMAP.h39 = Object.assign({}, KEYMAP.cg50, { h: 'home', m: 'optn' });
   function unitKey(u, e) {      // keyboard → calculator; returns true when used
     if (!u || e.ctrlKey || e.metaKey || e.altKey) return false;
